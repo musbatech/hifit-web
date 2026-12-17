@@ -31,7 +31,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes spBar{to{transform:translateX(0)}}
 </style>
 <script>
-var BUNDLED_V=1797538595,NATIVE_L=4;
+var BUNDLED_V=1797540334,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -322,7 +322,7 @@ body,#splash{background:#02070e}
 @media(max-width:365px){#view{padding-inline:10px}.card,.plan{padding:11px}.plan b{font-size:16px}.wrow button{padding:7px}.chips span{font-size:11px}.hello{gap:8px}.tabbar button{font-size:10px}}
 .neoSearch{display:block;font-weight:600;font-size:15px}.neoSearch input{display:block;width:100%;background:var(--surface);color:var(--text);font:inherit;border:1px solid var(--line);border-radius:14px;padding:14px;margin:8px 0 16px}
 .neoPlayer{margin:14px -8px 10px;border:1px solid #2b5869;border-radius:16px;overflow:hidden;background:#051320;color:#f4fffe}
-.neoPlayer video,.neoPlayer canvas{width:100%;aspect-ratio:8/5;vertical-align:top}
+.neoPlayer video,.neoPlayer canvas{width:100%;height:auto;vertical-align:top}.neoPlayer video{aspect-ratio:auto 5/6;object-fit:contain;max-height:65vh}
 .neoPlayer [hidden]{display:none}
 .neoPlayer input{width:94%;margin:0 3%;height:26px;accent-color:#48ffe3}
 .neoPlayer div{display:flex;gap:6px;padding:0 9px 10px}
@@ -1077,7 +1077,7 @@ document.addEventListener('input',function(ev){
  document.getElementById('neoEmpty').hidden=!!count;
 });
 function neoPlayer(e){
- return '<div class="neoPlayer"><video playsinline muted loop preload="auto" aria-label="'+esc(e.ad)+' hareket şeması"></video><canvas hidden width="960" height="600" role="img" aria-label="'+esc(e.ad)+'"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Videoda ilerle"><div><button type="button" data-play>Oynat</button><button type="button" data-speed>1×</button><button type="button" data-reset>Başa al</button></div></div><p class="hint">Turkuaz alanlar çalışan kas gruplarını gösterir. '+(e.poz.length===1?'Halka örnek döngüyü gösterir. Süre için programını takip et.':e.id==='cardio'||e.id==='warm'?'Şemada koşu örneği gösteriliyor.':'')+'</p>';
+ return '<div class="neoPlayer"><video playsinline muted loop preload="auto" aria-label="'+esc(e.ad)+' hareket videosu"></video><canvas hidden width="960" height="600" role="img" aria-label="'+esc(e.ad)+'"></canvas><input type="range" min="0" max="1000" value="0" aria-label="Videoda ilerle"><div><button type="button" data-play>Oynat</button><button type="button" data-speed>1×</button><button type="button" data-reset>Başa al</button></div></div><p class="hint">Turkuaz alanlar çalışan kas gruplarını gösterir. '+(e.poz.length===1?'Sabit duruşun süresi için programını takip et.':e.id==='cardio'||e.id==='warm'?'Tempoyu programına göre ayarla.':'')+'</p>';
 }
 var neoStop=null;
 function neoMount(e){
@@ -1117,7 +1117,7 @@ function reqBtn(t){var w=D.reqs.filter(function(r){return r.tur===t&&r.durum!=='
  if(w)return '<p class="hint" style="text-align:center;margin:0 0 14px">Talebin antrenörüne iletildi · '+(w.durum==='hazirlaniyor'?'Hazırlanıyor':'Bekliyor')+'</p><button class="btn ghost" data-a="reqgo" data-t="'+t+'">Talebimi gör</button>';
  return '<button class="btn" data-a="reqgo" data-t="'+t+'">'+(t==='spor'?'Spor programı talep et':'Beslenme programı talep et')+'</button>'}
 function vProgram(){
- var guide='<button class="remind" data-go="guide">'+ic('play')+'<span><b>Hareket Rehberi</b><small>'+HF_EX.length+' video · Kas haritaları</small></span>'+ic('chev')+'</button>';
+ var guide='<button class="remind" data-go="guide">'+ic('play')+'<span><b>Hareket Rehberi</b><small>'+HF_EX.length+' video · Hareket anlatımları</small></span>'+ic('chev')+'</button>';
  if(!D.days.length)return guide+emptyV('card','Program kartın henüz hazır değil','Antrenörün program atayınca burada görünür. İstersen şimdi talep edebilirsin.')+'<div style="padding:0 8px">'+reqBtn('spor')+'</div>';
  var d=D.days[state.day]||D.days[0],tot=0,dn=0;
  d.ex.forEach(function(e,i){tot+=Number(e[1]);dn+=Math.min(exDone(e[0],state.day+'-'+i),e[1])});
