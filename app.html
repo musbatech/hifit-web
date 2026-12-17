@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797543790,NATIVE_L=4;
+var BUNDLED_V=1797544065,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -1672,9 +1672,11 @@ function vClub(){
  var c=D.club||{},rows=[['Adres',c.adres],['Telefon',c.tel],['Çalışma saatleri',c.saatler],['Hakkında',c.aciklama]].filter(function(r){return r[1]});
  return '<div class="pk" style="cursor:default"><div class="img">'+esc(c.ad||'HiFİT Kulüp')+'</div></div>'+(rows.length?rows.map(function(r){return '<div class="note"><i></i><div>'+(r[0]==='Telefon'?'<a href="tel:'+esc(String(r[1]).replace(/\s/g,''))+'" style="color:var(--accent)">'+esc(r[1])+'</a>':esc(r[1]))+'<small>'+r[0]+'</small></div></div>'}).join(''):emptyV('home','Kulüp bilgileri yok','Yönetim bilgileri ekleyince burada görünür.'));
 }
+/* Ana ekranda ya da alt sekmede zaten olan işlevler menüde gizli. Geri göstermek için listeden çıkar */
+var MENU_HIDE=['home','track','meals','badges','checkin','photos','program','coaches','packages'];
 function vMenu(){
  var menu=[['Ana Sayfa','home','home']].concat(SHOW_ATLAS?[['Kas haritası','body','atlas'],['Sporcu kartım','card','power']]:[]).concat([['Ölçümlerim','body','measure'],['Su ve Kalori','drop','track'],['Beslenme Kartı','card','meals'],['Seviye ve Rozetler','arm','badges'],['Salon Girişi','home','checkin'],['Gelişim Fotoğrafları','cam','photos'],['Program Kartı','card','program'],['Hareket Rehberi','play','guide'],['Program Talebi','card','req'],['Bize Sor','chat','ask'],['Kayıtlarım','cal','records'],['Antrenörler','users','coaches'],['Mağaza','arm','packages'],['Derslerim','dumb','lessons'],['Ödemeler','cash','payments'],['Profilim','user','profile'],['Haftalık Görevler','arm','quests'],['Haftalık Özet','cal','week'],['Ayarlar','bell','settings']]);
- var h='<div class="menu">'+menu.map(function(m){return '<button class="row" data-go="'+m[2]+'">'+ic(m[1])+'<span>'+m[0]+'</span>'+ic('chev','ch')+'</button>'}).join('');
+ var h='<div class="menu">'+menu.filter(function(m){return MENU_HIDE.indexOf(m[2])<0}).map(function(m){return '<button class="row" data-go="'+m[2]+'">'+ic(m[1])+'<span>'+m[0]+'</span>'+ic('chev','ch')+'</button>'}).join('');
  h+='<button class="row" data-go="club">'+ic('home')+'<span>Kulüp Bilgileri</span>'+ic('chev','ch')+'</button>';
  h+='<button class="row" data-a="toast" data-m="Hesabını silmek için Bize Sor bölümünden yaz">'+ic('trash')+'<span>Hesabımı Sil</span>'+ic('chev','ch')+'</button>';
  h+='<button class="row" data-a="theme">'+ic('sun')+'<span>Açık Tema</span><span class="sw'+(state.light?' on':'')+'"></span></button>';
