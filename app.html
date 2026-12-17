@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797543263,NATIVE_L=4;
+var BUNDLED_V=1797543511,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -520,6 +520,32 @@ body,#splash{background:#02070e}
 .daily .coach .av{height:43px;width:43px;flex:none;color:var(--aqua);border-color:var(--aqua);font-size:15px}
 .light .dailyHeat{--tone:#934000}.light .daily .vtMacros b{color:var(--text)}
 @media(max-width:355px){.dailyMeter{padding:10px 7px}.dailyPlus,.daily .coach span{font-size:12px}.daily small{font-size:11px}.daily .coach{flex-direction:column}.daily .coach span{text-align:center}}
+
+.axView,.axTabs,.axStats{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);--frame:var(--line);--vs:var(--muted)}
+.axTabs,.axStats,.axKey{grid-template-columns:repeat(2,minmax(0,1fr))}
+.axTabs{margin:0 0 12px;gap:7px}
+.axTabs button,.axBtn,.axStats button,.axKey,.axStage{background:linear-gradient(120deg,#0d2a39,#06121e);color:#e5faff;border:1px solid #28515f;border-radius:16px}
+.axTabs button,.axBtn{display:flex;justify-content:center;align-items:center;gap:6px;font-size:clamp(12px,3.55vw,16px);min-height:46px;font-weight:600}
+.axTabs .ic,.axLine .ic{color:#43ffdf;width:20px}
+.axTabs [aria-pressed=true],.axBtn{border-color:#45f6e0;box-shadow:inset 0 0 18px #3effd926}
+.axStage{display:flex;justify-content:center;text-align:center;background:linear-gradient(#2cc9ce10 1px,transparent 1px),linear-gradient(90deg,#2cc9ce10 1px,transparent 1px),radial-gradient(#0a4149,#030e19);background-size:26px 26px,26px 26px,cover}
+.axStage>div{min-width:0;position:relative;padding:5px 0 11px;flex:1}
+.axStage>div:before{content:'';position:absolute;bottom:10%;left:15%;width:70%;height:5%;border:1px solid #44ffdf;border-radius:100%;box-shadow:0 0 12px #42ffef88,inset 0 0 10px #3affeccc}
+.axStage canvas{position:relative;width:100%;display:block;cursor:pointer;margin:auto;max-width:235px}
+.axStage>div:only-child canvas{touch-action:pan-y;cursor:grab}
+.axKey{display:grid;padding:12px;gap:12px;font-size:13px}
+.axKey i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.axLine{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-height:40px}
+.axLine span{flex:1;overflow-wrap:anywhere}
+.axLine select{max-width:100%;width:auto;padding:9px;border-radius:10px;background:var(--surface2);color:var(--text);border:1px solid var(--line);font-size:14px}
+.axView summary{padding:12px 0;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
+.axView details{margin-top:10px}.axView .vtBox{margin:0}.axView .hint{margin:0}
+.axStats button{font-size:19px;font-weight:700;padding:12px 4px}.axStats small{display:block;font-size:13px;color:#b7d7e2;margin-top:4px}
+.axFoil{position:relative;transition:transform .14s;touch-action:pan-y;clip-path:polygon(7.6% 0,92.4% 0,100% 6.7%,100% 93.3%,92.4% 100%,7.6% 100%,0 93.3%,0 6.7%)}
+.axFoil canvas{display:block;width:100%}
+.axFoil:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 36%,#52edff30 44%,#ffffff58 48%,#c197ff47 52%,transparent 61%) var(--shine,90%) 0/270% 100%;mix-blend-mode:screen}
+#axTilt[hidden]{display:none}
+.axView .axLine select{font-size:13px}
 
 </style>
 <header class="top" id="top"></header>
@@ -1042,7 +1068,7 @@ function header(){
     '<div class="logo gh">'+brandLogo(30)+'<span>'+esc(brandName())+'<small>GÜCÜNÜ HİSSET</small></span></div>'+
     '<button class="ib" data-go="menu" aria-label="Menü">'+ic('menu')+'</button>';
  }else{
-  var ti={measure:'Ölçümlerim',program:'Program Kartlarım',guide:'Hareket Rehberi',packages:'Mağaza',ask:'Bize Sor',req:'Program Talebi',menu:'Menü',coaches:'Antrenörler',records:'Kayıtlarım',notes:'Bildirimler',lessons:'Derslerim',photos:'Gelişim Fotoğrafları',track:'Su ve Kalori',how:'Nasıl Yapılır',settings:'Ayarlar',week:'Haftalık Özet',quests:'Haftalık Görevler',food:'Yemek Ekle',sport:'Spor Ekle',workout:'Antrenman Günlüğü',badges:'Seviye ve Rozetler',checkin:'Salon Girişi',meals:'Beslenme Kartı',calc:'Vücut Hesaplayıcı',payments:'Ödemeler',profile:'Profilim',club:'Kulüp Bilgileri'}[s]||'';
+  var ti={atlas:'Kas haritası',power:'Sporcu kartım',measure:'Ölçümlerim',program:'Program Kartlarım',guide:'Hareket Rehberi',packages:'Mağaza',ask:'Bize Sor',req:'Program Talebi',menu:'Menü',coaches:'Antrenörler',records:'Kayıtlarım',notes:'Bildirimler',lessons:'Derslerim',photos:'Gelişim Fotoğrafları',track:'Su ve Kalori',how:'Nasıl Yapılır',settings:'Ayarlar',week:'Haftalık Özet',quests:'Haftalık Görevler',food:'Yemek Ekle',sport:'Spor Ekle',workout:'Antrenman Günlüğü',badges:'Seviye ve Rozetler',checkin:'Salon Girişi',meals:'Beslenme Kartı',calc:'Vücut Hesaplayıcı',payments:'Ödemeler',profile:'Profilim',club:'Kulüp Bilgileri'}[s]||'';
   h='<button class="ib" data-a="back" aria-label="Geri">'+ic('back')+'</button><h1>'+ti+'</h1>'+
     (s==='menu'?'<span class="ib"></span>':'<button class="ib" data-go="menu" aria-label="Menü">'+ic('menu')+'</button>');
  }
@@ -1076,7 +1102,7 @@ function vHome(){
  var h='<div class="hello">'+av(p.ad,p.avatar_url)+'<div class="ht"><small>Merhaba,</small><b>'+esc(p.ad||'')+'</b><small>'+sub+'</small></div><button class="hbadge" data-go="badges" aria-label="Seviye ve rozetler"><img src="'+RB[lvOf(points())]+'" alt="" width="200" height="200"></button></div>'+(SHOW_SIL?silCard():'');
  h+=bannerH();
  if(state.upd)h+='<button class="remind" data-a="reload">'+ic('play')+'<span><b>Yeni sürüm hazır</b><small>Dokun, uygulama yenilensin</small></span>'+ic('chev')+'</button>';
- h+=quickGrid();
+ h+=quickGrid()+axTabs();
  h+=dailyPanel();
  return h;
 }
@@ -1367,6 +1393,169 @@ function dailyPanel(){
  return h+'</div>'
 }
 
+// Member activity. All dates are local calendar days.
+const axLabels={chest:'Göğüs',delt:'Omuz',bi:'Biseps',tri:'Arka kol',back:'Sırt',abs:'Karın',lower:'Bel',glute:'Kalça',quad:'Ön bacak',ham:'Arka bacak',calf:'Baldır'};
+const axColors=['#ff706c','#ffbd50','#41fbd1','#95a8bd'];
+const ax=()=>state.atlas||(state.atlas={part:'chest',angle:0,solo:false,range:7});
+function axTabs(){return '<div class="axTabs">'+[['atlas','Kas haritası','body'],['power','Sporcu kartım','card']].map(([id,t,i])=>'<button data-go="'+id+'" aria-pressed="'+(state.screen===id)+'">'+ic(i)+t+'</button>').join('')+'</div>'}
+function axData(){
+ const result={},days={},miss=new Set();
+ Object.keys(axLabels).forEach(k=>result[k]={tone:3,sets:[]});
+ for(let i=0;i<=ax().range;i++){let d=new Date();d.setDate(d.getDate()-i);days[dS(d)]=i}
+ for(const r of D.wl){
+  const age=days[r.gun];if(!Number.isInteger(age))continue;
+  const n=hfNrm(r.egzersiz||'').trim(),ex=neoFind(n);
+  const id=/cable crossover|chest fly|pec deck/.test(n)?'fly':/rear delt/.test(n)?'facepull':/shoulder press|omuz press|upright row/.test(n)?'ohp':ex&&ex.id;
+  if(!Object.prototype.hasOwnProperty.call(neoRegions,id)){miss.add(r.egzersiz);continue}
+  const parts=new Set(neoRegions[id].split(' ').map(p=>({lat:'back',rear:'delt',upper:'back'}[p]||p)));
+  for(const k of parts){let a=result[k];if(!a)continue;a.tone=Math.min(a.tone,age===0?0:age<=3?1:2);a.sets.push(r)}
+ }
+ return {result,miss}
+}
+// Local 3D coordinates in centimetres. Each ellipsoid is rotated about its local Z axis.
+function axShapes(){
+ const s=[],add=(...a)=>s.push(a);
+ add('',0,13,0,8.7,11,9);add('',0,18,3,7.6,7,6.6);add('',0,16,9,1.25,2.7,1.8);add('dark',0,20,9.3,2.8,.23,.55);
+ add('',0,26,0,6,9,6);add('',0,47,0,19,20,10);add('',0,67,0,14.5,22,9);
+ add('cloth',0,86,0,16.7,11,10);
+ for(let j of [-1,1]){
+ const a=(p,x,y,z,w,h,d,t=0)=>add(p,j*x,y,z,w,h,d,j*t);
+ a('',8.5,15,0,1.4,3,1.7);a('dark',3.4,13.7,8.6,2,.55,.45,-.15);
+ a('back',9,31,-2,13,4.8,5,.38);a('delt',20,39,0,8,9.3,8,-.34);
+ a('chest',9,41,8,9.8,8.4,4.3,-.12);a('back',9,44,-7,10,12,4.5,.27);
+ a('back',12,54,-4,6.4,15,5.6,.34);a('lower',5,66,-6,5.8,15,3.5,-.14);
+ for(let i=0;i<4;i++)a('abs',4,52+i*7.1,9-i*.43,4.1,3.95,2.8);
+ a('abs',11,63,4,4.5,13,4.8,.18);
+ a('tri',24.4,51,-2,5.7,12,5.7,-.31);a('bi',24.4,51,3,5.1,10,5.3,-.31);
+ a('',28,61,0,4,5,4);a('',31.6,69,1,4.4,11,4.5,-.4);a('',35.4,78,2,3,7,3,-.33);
+ a('',38,86,2.7,3.7,6.2,2.8,-.23);a('',34.3,87,4.6,1.25,4,1.4,-.08);
+ for(let i=0;i<4;i++)a('',36.4+i*1.7,92,3,1,4.6-Math.abs(i-1.5),1.3,-.1);
+ a('glute',8,87,-6,9,10,7);a('cloth',8.7,92,1,9.3,10,10,-.08);
+ a('ham',10,110,-3,8.2,20,7,-.06);a('quad',12.8,110,3,5.7,19,6,-.02);
+ a('quad',8.7,110,5,4.7,19.6,5,-.1);a('quad',6.8,120,4,3.8,10,4,-.14);
+ a('',11,131,1,5.6,7,6);a('',11,131,6,4,4.7,2);
+ a('',11.6,151,1,4.6,19,4.5,-.045);a('calf',13.8,145,-3,4.1,13,5,.06);a('calf',9.6,144,-4,3.8,12,5,-.1);
+ a('',12.4,166,-.5,3.6,10,4);a('dark',13,175,4,5.6,4.2,11);
+ }
+ return s
+}
+// Orthographic ray/quadric intersections, per-pixel depth, surface normals and picking.
+function axDraw(c,angle,data){
+ const w=c.width,h=c.height,scale=h/184,ctx=c.getContext('2d'),img=ctx.createImageData(w,h),pixels=img.data;
+ const depth=new Float32Array(w*h).fill(-1000),hit=new Uint8Array(w*h),keys=Object.keys(axLabels),cos=Math.cos(angle),sin=Math.sin(angle);
+ for(const [part,X,Y,Z,a,b,d,t=0] of axShapes()){
+ const u=Math.cos(t),v=Math.sin(t),xx=u*u/a**2+v*v/b**2,yy=v*v/a**2+u*u/b**2,xy=u*v*(1/a**2-1/b**2),zz=1/d**2;
+ const A=cos*cos*xx+sin*sin*zz,B=cos*xy,C=sin*cos*(zz-xx),D0=yy,E=-sin*xy,F=sin*sin*xx+cos*cos*zz;
+ const ox=w/2+(X*cos+Z*sin)*scale,oy=Y*scale,oz=Z*cos-X*sin;
+ const r=Math.max(a,b,d)*scale+1,idx=keys.indexOf(part)+1;
+ const base=parseInt((idx?axColors[data[part].tone]:part==='dark'?'#213647':part==='cloth'?'#253651':'#8394a9').slice(1),16);
+ for(let j=Math.max(0,Math.floor(oy-r));j<Math.min(h,oy+r);j++){
+ let y=(j-oy)/scale;
+ for(let i=Math.max(0,Math.floor(ox-r));i<Math.min(w,ox+r);i++){
+ let x=(i-ox)/scale,q=C*x+E*y,disc=q*q-F*(A*x*x+2*B*x*y+D0*y*y-1);
+ if(disc<=0)continue;
+ let z=(Math.sqrt(disc)-q)/F,k=j*w+i;if(z+oz<=depth[k])continue;
+ depth[k]=z+oz;hit[k]=idx;
+ let nx=A*x+B*y+C*z,ny=B*x+D0*y+E*z,nz=C*x+E*y+F*z,len=Math.sqrt(nx*nx+ny*ny+nz*nz);nx/=len;ny/=len;nz/=len;
+ let light=.24+.78*Math.max(0,-.42*nx-.56*ny+.72*nz),rim=(1-nz)**3,shine=100*Math.max(0,-.27*nx-.38*ny+.884*nz)**19;
+ if(idx)light+=.05*Math.cos(4*(u*(cos*x-sin*z)+v*y)+.045*y*y);
+ if(part===ax().part)light+=.14;
+ k*=4;pixels[k]=(base>>16)*light+shine+45*rim;pixels[k+1]=(base>>8&255)*light+shine+135*rim;pixels[k+2]=(base&255)*light+shine+170*rim;pixels[k+3]=255
+ }}
+ }
+ ctx.putImageData(img,0,0);return (x,y)=>keys[hit[y*w+x]-1]
+}
+function axView(){
+ const a=ax(),{result,miss}=axData(),p=result[a.part],sets=new Map();
+ for(let r of p.sets.slice().sort((x,y)=>y.gun.localeCompare(x.gun))){
+ let label=sdate(r.gun)+' · '+r.egzersiz;let item=sets.get(label)||[];item.push([+r.kg?fm(+r.kg)+' kg':'',+r.tekrar?r.tekrar+' tekrar':''].filter(Boolean).join(' × '));sets.set(label,item)}
+ return axTabs()+'<section class="axView"><div class="axLine"><b>Kas aktivitesi</b><select aria-label="Zaman aralığı" id="axRange">'+[7,14,30].map(x=>'<option '+(a.range===x?'selected':'')+' value="'+x+'">Bugün ve önceki '+x+' gün</option>').join('')+'</select></div><div class="axStage">'+(a.solo?[0]:[0,1]).map(i=>'<div><canvas width="300" height="600" aria-label="Kas modeli"></canvas><b>'+(a.solo?'Döndürmek için sürükle':i?'Arka':'Ön')+'</b></div>').join('')+'</div><div class="axKey">'+['Bugün','1–3 gün önce','4–'+a.range+' gün önce','Kayıt yok'].map((n,i)=>'<span><i style="background:'+axColors[i]+'"></i>'+n+'</span>').join('')+'</div><button class="axBtn" id="axSpin">'+(a.solo?'Ön ve arka görünüme dön':'↻  3D görünümü aç')+'</button><section class="vtBox"><div class="axLine"><select aria-label="Kas grubu" id="axPart">'+Object.keys(axLabels).map(k=>'<option value="'+k+'" '+(a.part===k?'selected':'')+'>'+axLabels[k]+'</option>').join('')+'</select><b style="color:'+axColors[p.tone]+'">'+p.sets.length+' set</b></div>'+
+ (sets.size?Array.from(sets,([k,v])=>'<details><summary>'+esc(k)+' · '+v.length+' set</summary>'+v.map((m,i)=>'<p>'+(i+1)+'. set '+esc(m)+'</p>').join('')+'</details>').join(''):'<p>Bu dönemde eşleşen set yok.</p>')+
+ (miss.size?'<p>Haritaya eşlenemeyen hareketler • '+esc([...miss].join(', '))+'</p>':'')+'</section><p class="hint">Renkler son kayıt tarihini gösterir. Bir set birden fazla kas grubunda görünebilir.</p><button class="axBtn" data-go="workout">Antrenman günlüğü</button></section>'
+}
+function axMount(){
+ const a=ax(),data=axData().result,refresh=()=>{let y=view.scrollTop;render();view.scrollTop=y};
+ $('#axRange').onchange=e=>{a.range=+e.target.value;refresh()};
+ $('#axPart').onchange=e=>{a.part=e.target.value;refresh()};
+ $('#axSpin').onclick=()=>{a.solo=!a.solo;a.angle=0;refresh()};
+ document.querySelectorAll('.axStage canvas').forEach((c,i)=>{
+ let pick=axDraw(c,i*Math.PI+a.angle,data),start=null,angle,drag=false,frame;
+ c.onpointerdown=e=>{start=e.clientX;angle=a.angle;drag=false;c.setPointerCapture(e.pointerId)};
+ c.onpointermove=e=>{if(start===null||!a.solo)return;let dx=e.clientX-start;if(Math.abs(dx)>5)drag=true;if(!drag)return;
+ a.angle=angle+dx*6.28/c.clientWidth;if(!frame)frame=requestAnimationFrame(()=>{frame=null;pick=axDraw(c,a.angle,data)})};
+ c.onpointercancel=()=>start=null;
+ c.onpointerup=e=>{if(start===null)return;start=null;if(drag)return;let r=c.getBoundingClientRect(),k=pick(Math.floor((e.clientX-r.left)*c.width/r.width),Math.floor((e.clientY-r.top)*c.height/r.height));if(k){a.part=k;refresh()}}
+ })
+}
+function axRank(){
+ const xp=points(),lv=lvOf(xp),next=lv<LV.length-2?LV[lv+1][1]:0,k=Math.min(5,Math.floor(lv/3)),records=new Map();
+ for(let r of D.wl)if(+r.kg>0&&Number.isFinite(+r.kg))records.set(r.egzersiz,Math.max(+r.kg,records.get(r.egzersiz)||0));
+ return {xp,lv,next,name:(D.profile||{}).ad||'Sporcu',league:isStaffMe()?'Yönetim':['Bronz','Gümüş','Altın','Platin','Elmas','Efsane'][k]+' Ligi',tone:['#ff995c','#cbdeef','#ffcf59','#59ffd2','#53ccff','#d695ff'][k],records:[...records].sort((a,b)=>b[1]-a[1])}
+}
+function axPower(){
+ let r=axRank();
+ return axTabs()+'<section class="axView"><div class="axFoil"><canvas id="axCard" width="900" height="1020" role="img" aria-label="'+esc(r.name+' • '+r.league+' • Seviye '+(r.lv+1)+' • '+r.xp+' XP')+'"></canvas></div><div class="axStats"><button data-go="week">🔥 '+streak()+' gün <small>Aktivite serisi</small></button><button data-go="badges">🏅 '+achs().filter(x=>x[1]).length+' rozet<small>Başarılarım</small></button></div><button class="axBtn" id="axShare" disabled>Kartımı paylaş</button><button class="lnk2" hidden id="axTilt">Telefon hareketiyle parlat</button><div class="axLine"><b>Kişisel rekorlar</b><button data-go="workout">Günlük ›</button></div><section class="vtBox">'+(r.records.map(([n,v])=>'<div class="axLine">'+ic('dumb')+'<span>'+esc(n)+'</span><b>'+fm(v)+' kg</b></div>').join('')||'<p>Ağırlıklı set kaydettiğinde rekorların burada görünür.</p>')+'</section><p class="hint">Her hareket için en yüksek kayıtlı ağırlık gösterilir. Lig, her üç seviyede değişir.</p></section>'
+}
+function axPaint(c,r,photo,badge){
+ const g=c.getContext('2d'),col=r.tone;
+ function grad(x,y,X,Y,colors){let f=g.createLinearGradient(x,y,X,Y);colors.forEach((v,i)=>f.addColorStop(i/(colors.length-1),v));return f}
+ function frame(m,fill){g.beginPath();[[68,m],[832,m],[900-m,68],[900-m,952],[832,1020-m],[68,1020-m],[m,952],[m,68]].forEach(([x,y])=>g.lineTo(x,y));g.closePath();g.fillStyle=fill;g.fill()}
+ function label(s,x,y,size,fill='white',width=780,italic=false){g.fillStyle=fill;g.font=(italic?'italic ':'')+'bold '+size+'px Arial, sans-serif';g.fillText(s,x,y,width)}
+ g.save();g.clearRect(0,0,900,1020);
+ frame(0,grad(0,0,860,960,[col,'white','#514ca3',col,'#9977ff','white',col]));frame(5,'#042634');frame(10,grad(0,50,740,990,['#1398bc',col,'white',col,'#6246af',col]));frame(20,'#071923');g.clip();
+ if(photo){const side=Math.min(photo.width,photo.height);g.drawImage(photo,(photo.width-side)/2,(photo.height-side)/2,side,side,0,12,900,900)}
+ else{g.fillStyle=grad(50,0,790,810,['#14213d',col,'#151838','#513780']);g.fillRect(0,0,900,900);for(let i=0;i<19;i++){g.strokeStyle='#94faff40';g.lineWidth=3;g.beginPath();g.ellipse(450,425,185+i*14,185+i*5,i*.18,0,Math.PI*2);g.stroke()}g.textAlign='center';label(init(r.name),450,480,176)}
+ g.fillStyle=grad(0,0,0,995,['#000a1caa','#00000000','#00112122','#041427ee','#031425']);g.fillRect(0,0,900,1020);
+ g.shadowBlur=12;g.shadowColor='#00111d';g.textAlign='left';label('SEVİYE',60,104,32,col);label(r.lv+1,55,212,112,'white',200,true);
+ if(badge)g.drawImage(badge,658,39,196,196);
+ g.textAlign='center';label(r.name,450,755,86,'white',776,true);label(r.league.toLocaleUpperCase('tr-TR'),450,824,44,col,760,true);
+ g.textAlign='left';label(vtNumber(r.xp)+(r.next?' / '+vtNumber(r.next):'')+' XP',65,905,34);g.textAlign='right';
+ let f=r.next?r.xp/r.next:1;label(r.next?'%'+Math.floor(100*f):'En üst seviye',835,905,32,col);
+ g.fillStyle='#214050';g.fillRect(65,930,770,22);g.fillStyle=grad(65,0,835,0,[col,'#8efff4']);g.fillRect(65,930,770*f,22);g.restore()
+}
+function axCardMount(){
+ const r=axRank(),c=$('#axCard'),wrap=c.parentNode,b=$('#axShare');
+ let photo,badge;
+ function draw(){axPaint(c,r,photo,badge);b.disabled=false}
+ function load(src,cb){if(!src)return;const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{cb(im);draw()};im.src=src}
+ draw();load((D.profile||{}).avatar_url,x=>photo=x);load(RB[r.lv],x=>badge=x);
+ if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+ wrap.onpointermove=e=>{let z=wrap.getBoundingClientRect(),x=(e.clientX-z.left)/z.width,y=(e.clientY-z.top)/z.height;wrap.style.setProperty('--shine',x*100+'%');wrap.style.transform='perspective(800px) rotateY('+((x-.5)*17)+'deg) rotateX('+((.5-y)*13)+'deg)'};
+ wrap.onpointerleave=wrap.onpointerup=wrap.onpointercancel=()=>{wrap.style.transform='none';wrap.style.removeProperty('--shine')}
+ }
+ axTilt(wrap);
+ b.onclick=()=>c.toBlob(async blob=>{
+ if(!blob){toast('Kart oluşturulamadı');return}
+ try{const file=new File([blob],'Sporcu-Kartim.png',{type:'image/png'});
+ if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}
+ catch(e){if(e.name==='AbortError')return}
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Sporcu-Kartim.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+ },'image/png')
+}
+let axMotionStop;
+function axTilt(wrap){
+ const btn=$('#axTilt'),sensor=window.DeviceOrientationEvent;
+ if(!sensor||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ btn.hidden=false;
+ btn.onclick=async()=>{
+ if(axMotionStop){axMotionStop();return}
+ try{
+ if(typeof sensor.requestPermission==='function'&&await sensor.requestPermission()!=='granted'){toast('Sensör izni verilmedi');return}
+ if(!wrap.isConnected)return;
+ let base=null;
+ function move(e){
+ if(e.gamma==null||e.beta==null)return;
+ if(!base)base=[e.gamma,e.beta];
+ let x=Math.max(-12,Math.min(12,e.gamma-base[0])),y=Math.max(-12,Math.min(12,e.beta-base[1]));
+ wrap.style.setProperty('--shine',(50+x*4)+'%');wrap.style.transform='perspective(800px) rotateY('+x+'deg) rotateX('+(-y)+'deg)'
+ }
+ const timer=setTimeout(()=>{if(!base){axMotionStop();toast('Sensör verisi alınamadı. Kartı parmağınla hareket ettirebilirsin.')}},3500);
+ window.addEventListener('deviceorientation',move);btn.textContent='Hareket efektini kapat';
+ axMotionStop=()=>{clearTimeout(timer);window.removeEventListener('deviceorientation',move);btn.textContent='Telefon hareketiyle parlat';wrap.style.transform='none';wrap.style.removeProperty('--shine');axMotionStop=null}
+ }catch(e){toast('Hareket sensörüne erişilemedi')}
+ }
+}
+
 function vHow(){
  var e=neoFind(state.how||'');if(!e)return emptyV('dumb','Rehber bulunamadı','Bu hareket için henüz anlatım yok.');
  var lw=lastOf(state.how||'');
@@ -1483,7 +1672,7 @@ function vClub(){
  return '<div class="pk" style="cursor:default"><div class="img">'+esc(c.ad||'HiFİT Kulüp')+'</div></div>'+(rows.length?rows.map(function(r){return '<div class="note"><i></i><div>'+(r[0]==='Telefon'?'<a href="tel:'+esc(String(r[1]).replace(/\s/g,''))+'" style="color:var(--accent)">'+esc(r[1])+'</a>':esc(r[1]))+'<small>'+r[0]+'</small></div></div>'}).join(''):emptyV('home','Kulüp bilgileri yok','Yönetim bilgileri ekleyince burada görünür.'));
 }
 function vMenu(){
- var menu=[['Ana Sayfa','home','home'],['Ölçümlerim','body','measure'],['Su ve Kalori','drop','track'],['Beslenme Kartı','card','meals'],['Seviye ve Rozetler','arm','badges'],['Salon Girişi','home','checkin'],['Gelişim Fotoğrafları','cam','photos'],['Program Kartı','card','program'],['Hareket Rehberi','play','guide'],['Program Talebi','card','req'],['Bize Sor','chat','ask'],['Kayıtlarım','cal','records'],['Antrenörler','users','coaches'],['Mağaza','arm','packages'],['Derslerim','dumb','lessons'],['Ödemeler','cash','payments'],['Profilim','user','profile'],['Haftalık Görevler','arm','quests'],['Haftalık Özet','cal','week'],['Ayarlar','bell','settings']];
+ var menu=[['Ana Sayfa','home','home'],['Kas haritası','body','atlas'],['Sporcu kartım','card','power'],['Ölçümlerim','body','measure'],['Su ve Kalori','drop','track'],['Beslenme Kartı','card','meals'],['Seviye ve Rozetler','arm','badges'],['Salon Girişi','home','checkin'],['Gelişim Fotoğrafları','cam','photos'],['Program Kartı','card','program'],['Hareket Rehberi','play','guide'],['Program Talebi','card','req'],['Bize Sor','chat','ask'],['Kayıtlarım','cal','records'],['Antrenörler','users','coaches'],['Mağaza','arm','packages'],['Derslerim','dumb','lessons'],['Ödemeler','cash','payments'],['Profilim','user','profile'],['Haftalık Görevler','arm','quests'],['Haftalık Özet','cal','week'],['Ayarlar','bell','settings']];
  var h='<div class="menu">'+menu.map(function(m){return '<button class="row" data-go="'+m[2]+'">'+ic(m[1])+'<span>'+m[0]+'</span>'+ic('chev','ch')+'</button>'}).join('');
  h+='<button class="row" data-go="club">'+ic('home')+'<span>Kulüp Bilgileri</span>'+ic('chev','ch')+'</button>';
  h+='<button class="row" data-a="toast" data-m="Hesabını silmek için Bize Sor bölümünden yaz">'+ic('trash')+'<span>Hesabımı Sil</span>'+ic('chev','ch')+'</button>';
@@ -1978,8 +2167,9 @@ function vMeals(){
  var h='<div class="card"><div class="trk"><b>Günlük plan</b><span>'+tot+' kcal</span></div><p class="hint" style="margin:6px 0 0">Yediğin öğünde "Yedim"e bas, kalorin günlük takibe eklensin.</p></div>';
  return h+D.meals.map(function(m,i){var d=eat.indexOf(i)>=0;return '<div class="card"><div class="trk"><b>'+esc(m.ad||'Öğün')+'</b><span>'+(m.saat?esc(m.saat):'')+'</span></div><p style="margin:8px 0;line-height:1.45;color:var(--text)">'+esc(m.icerik||'')+'</p><div class="trk"><small style="color:var(--muted)">'+(+m.kal||0)+' kcal</small><button class="lnk2" '+(d?'disabled':'data-a="eat" data-i="'+i+'"')+'>'+(d?'Eklendi':'Yedim')+'</button></div></div>'}).join('');
 }
-var views={guide:neoGuide,food:vFood,sport:vSport,badges:vBadges,checkin:vCheckin,meals:vMeals,calc:vCalc,track:vTrack,how:vHow,settings:vSettings,week:vWeek,quests:vQuests,photos:vPhotos,home:vHome,measure:vMeasure,program:vProgram,packages:vPackages,ask:vAsk,req:vReq,records:vRecords,coaches:vCoaches,notes:vNotes,menu:vMenu,lessons:vLessons,payments:vPayments,profile:vProfile,club:vClub};
+var views={atlas:axView,power:axPower,workout:vWorkout,guide:neoGuide,food:vFood,sport:vSport,badges:vBadges,checkin:vCheckin,meals:vMeals,calc:vCalc,track:vTrack,how:vHow,settings:vSettings,week:vWeek,quests:vQuests,photos:vPhotos,home:vHome,measure:vMeasure,program:vProgram,packages:vPackages,ask:vAsk,req:vReq,records:vRecords,coaches:vCoaches,notes:vNotes,menu:vMenu,lessons:vLessons,payments:vPayments,profile:vProfile,club:vClub};
 function render(){
+ if(axMotionStop)axMotionStop();
  if(neoStop)neoStop();
  var next=state.view==='app'?state.screen:state.view;
  if(view.dataset.screen!==next){view.dataset.screen=next;view.classList.remove('neoEnter');void view.offsetWidth;view.classList.add('neoEnter')}
@@ -1992,6 +2182,8 @@ function render(){
  top.style.display='';view.style.padding='';
  header();tabbar();
  view.innerHTML=views[state.screen]();
+ if(state.screen==='atlas')axMount();
+ if(state.screen==='power')axCardMount();
  if(state.screen==='how')neoMount(neoFind(state.how||''));
  view.style.paddingBottom=state.screen==='ask'?'12px':'24px';
  if(state.screen==='ask'){var m=$('#msgs');m.scrollTop=m.scrollHeight}
