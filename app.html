@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797541573,NATIVE_L=4;
+var BUNDLED_V=1797541924,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -422,6 +422,49 @@ body,#splash{background:#02070e}
 .neoPlayer [data-play]{background:#40f5df;color:#042225;font-weight:bold;flex:1.4}
 #app .ex .in .lnk2{min-height:40px}
 #app .gl,#app .lgi img{object-fit:contain;background:var(--surface)}
+
+.vitals{font-variant-numeric:tabular-nums;--aqua:#46ffeb;--vs:#bdd9e6;--frame:#275063}
+.vtBox{padding:13px 14px;margin:0 0 12px;border-radius:21px;border:1px solid var(--frame);background:radial-gradient(ellipse at 90% 0%,#12667726,transparent 60%),linear-gradient(125deg,#0a2533,#051420 70%);box-shadow:inset 0 1px #84faff4f,inset 0 -1px #00ede936,0 4px 16px #0002}
+.vtBlue{background:radial-gradient(ellipse at 77% 40%,#0c596457,transparent 60%),linear-gradient(145deg,#082737,#04141e)}
+.vtTop{display:grid;grid-template-columns:minmax(0,1fr) 39%;align-items:center}
+.vtEnergy .vtTop{grid-template-columns:minmax(0,1fr) 32%}
+.vtTop h2,.vtInfo summary{font-size:clamp(16px,4.7vw,19px);font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.vtTop h2 svg{color:var(--aqua);width:21px;height:21px}
+.vtEnergy h2 svg{color:#ffba60}
+.vtBig{font-size:clamp(32px,9vw,40px);font-weight:750;line-height:1.05;letter-spacing:-.04em;margin:10px 0 3px;overflow-wrap:anywhere}
+.vtTarget{font-size:16px;color:var(--vs);font-weight:550}
+.vtBox p{font-size:14px;color:var(--vs);line-height:1.38;margin:7px 0 0}
+.vtDial{width:100%;max-width:129px;justify-self:center;filter:drop-shadow(0 0 7px #14dbff31)}
+.vtDial.heat{max-width:104px;filter:drop-shadow(0 0 6px #f783132e)}
+.vtEnergy .vtBig{font-size:clamp(25px,7.6vw,32px);letter-spacing:-.045em}
+.vtBig em{font-style:normal;font-size:.65em;letter-spacing:-.025em}
+.vtBig small{font-weight:500;font-size:14px;color:var(--vs);letter-spacing:0}
+.vtActions{display:flex;gap:8px;margin-top:9px}
+.vtActions button,.vtActions input{flex:1 1 0;min-width:0;border-radius:12px;min-height:42px;border:1px solid #23717c;background:linear-gradient(170deg,#123544,#07232e);box-shadow:inset 0 1px #9cffff22;color:inherit;font:600 15px var(--body);display:flex;align-items:center;justify-content:center;gap:6px}
+.vtActions button:active{box-shadow:inset 0 0 12px #3dfbea70}
+.vtActions .vtAdd{background:linear-gradient(110deg,#66ffe6,#13ded3);border:1px solid #acfff5;box-shadow:0 3px 14px #06ffda21;color:#002627;font-weight:700}
+.vtActions .ic{color:var(--aqua);width:22px;height:22px}
+.vtActions input{flex:1.8;padding:0 10px;font-size:14px;font-weight:400;background:#b4edff0a;border-color:var(--frame)}
+.vtActions input::placeholder{color:var(--vs)}
+.vtStats,.vtMacros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}
+.vtStats{border-top:1px solid var(--frame);padding:10px 0 3px;margin-top:7px;color:var(--vs);font-size:13px}
+.vtStats>div+div{border-left:1px solid var(--frame)}
+.vtStats b{display:block;color:var(--text);font-size:19px;margin-top:2px}
+.vtInfo summary{cursor:pointer;list-style:none}.vtInfo summary::-webkit-details-marker{display:none}
+.vtInfo span{border:1.5px solid currentColor;color:var(--aqua);border-radius:100%;font-size:13px;text-align:center;width:19px;height:19px;line-height:16px}
+.vtMacros{margin-top:8px}.vtMacros>div{min-width:0}
+.vtRing{position:relative;width:84%;max-width:83px;margin:auto;display:grid;place-items:center}
+.vtRing svg{width:100%;grid-area:1/1;color:var(--tint);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--tint) 38%,transparent))}
+.vtRing strong{grid-area:1/1;font-size:clamp(12px,3.8vw,16px);white-space:nowrap}
+.vtMacros b,.vtMacros small{display:block;font-size:clamp(11px,3.3vw,14px);margin-top:4px}.vtMacros small{color:var(--vs);font-size:12px}
+.light .vitals{--vs:#425d71;--aqua:#006d77;--frame:#bad6dd}
+.light .vtBox,.light .vtActions button:not(.vtAdd){background:#fff}
+.light .vtActions input{background:#f0f8fa}.light .vtActions button:not(.vtAdd){border-color:#84b5c2}
+@media(prefers-reduced-motion:no-preference){
+.vtWave{animation:vtDrift 4.5s linear infinite}.vtFlame{transform-origin:64px 104px;animation:vtFire 1.7s ease-in-out infinite alternate}
+}
+@keyframes vtDrift{to{transform:translateX(88px)}}@keyframes vtFire{to{transform:scale(.96,1.04)}}
+@media(max-width:355px){.vtBox{padding:11px 9px}.vtActions{gap:5px}.vtActions button{font-size:13px}.vtTop h2{gap:4px;font-size:15px}.vtMacros small{font-size:11px}.vtBig small{font-size:12px}}
 
 </style>
 <header class="top" id="top"></header>
@@ -1201,6 +1244,37 @@ function neoMount(e){
  v.muted=true;v.src='motion/'+e.id+'.mp4';update();
 }
 
+// HiFIT | Üye uygulaması • bugün
+function vtNumber(x){return Math.round(x).toLocaleString('tr-TR')}
+function vtDial(kind,amount,limit){
+ var water=kind==='water',p=pct(amount,limit||1),q=water?'aq':'heat',color=water?'#37ffed':'#ffac46',s='';
+ var y=109-90*p/100;
+ for(var i=0;i<16;i++){
+  var part=Math.min(1,Math.max(0,p*.16-i)),start=i*22.5;
+  s+='<g transform="rotate('+start+' 64 64)"><circle cx="64" cy="64" r="58" fill="none" stroke="'+color+'" opacity=".16" stroke-width="4" stroke-dasharray="20.3 400"/>';
+  if(part)s+='<circle cx="64" cy="64" r="58" fill="none" stroke="'+color+'" stroke-width="4" stroke-dasharray="'+(part*20.3)+' 400"/>';
+  s+='</g>'
+ }
+ var base='<svg class="vtDial '+q+'" viewBox="0 0 128 128" role="img" aria-label="'+(water?'Su hedefi':'Günlük kalori bütçesi')+' %'+p+'"><g transform="rotate(-90 64 64)">'+s+'</g>';
+ if(!water)return base+'<defs><radialGradient id="hot"><stop stop-color="#ff7312" stop-opacity=".5"/><stop offset="1" stop-color="#ff7412" stop-opacity=".02"/></radialGradient><linearGradient id="spark" x2="0" y2="1"><stop stop-color="#ffb427"/><stop offset=".55" stop-color="#ff5c17"/><stop offset="1" stop-color="#ffcc41"/></linearGradient></defs><circle cx="64" cy="64" r="51" fill="url(#hot)"/><g class="vtFlame"><path d="M62 106C30 100 30 72 44 53Q43 72 50 72C47 48 76 43 65 20Q87 35 77 62Q88 55 87 42C109 79 89 103 62 106" fill="url(#spark)" stroke="#ffb445"/><path d="M64 105C42 100 43 79 62 61Q69 51 68 42C87 74 62 74 78 86Q84 81 86 70Q91 99 64 105" fill="#ffe06a"/><path d="M64 104Q47 94 67 75Q67 85 73 88Q77 98 64 104" fill="#fffad7"/></g></svg>';
+ var bubbles='';
+ for(var j=0;j<19;j++)bubbles+='<circle cx="'+(23+j*37%83)+'" cy="'+(23+j*61%85)+'" r="'+(.5+j%4*.55)+'" fill="#b6fff8" fill-opacity=".14" stroke="#cefffe" stroke-opacity=".53" stroke-width=".65"/>';
+ return base+'<defs><clipPath id="wet"><circle cx="64" cy="64" r="48"/></clipPath><linearGradient id="waterBody" x2=".1" y2="1"><stop stop-color="#00e5ee"/><stop offset=".5" stop-color="#00657d"/><stop offset="1" stop-color="#20ffe2"/></linearGradient><radialGradient id="glass"><stop offset=".58" stop-color="#001f2e" stop-opacity=".1"/><stop offset=".88" stop-color="#37dbfe" stop-opacity=".12"/><stop offset=".98" stop-color="#adfffa" stop-opacity=".63"/><stop offset="1" stop-color="#10ede2" stop-opacity=".6"/></radialGradient></defs><circle cx="64" cy="64" r="48" fill="#031b2b"/><g clip-path="url(#wet)">'+(p?'<g transform="translate(0 '+(p===100?8:y)+')"><g class="vtWave"><path d="M-88 0 q22 -10 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 v120 H-88Z" fill="url(#waterBody)" stroke="#aaffff" stroke-width="1.5"/><path d="M-88 1 q22 11 44 0 t44 0 t44 0 t44 0 t44 0 t44 0" stroke="#71fff6" fill="none"/></g></g><svg y="'+(p===100?15:y+4)+'" height="100">'+bubbles+'</svg>':'')+'<circle cx="64" cy="64" r="48" fill="url(#glass)"/><path d="M28 43Q39 24 59 22M79 103Q95 99 103 82" stroke="#edffff" opacity=".8" stroke-width="2.5" stroke-linecap="round" fill="none"/></g><text x="64" y="71" text-anchor="middle" fill="white" font-size="20" font-weight="800" style="filter:drop-shadow(0 1px 3px #00121e)">%'+p+'</text></svg>'
+}
+function vtMacro(n,v,goal,col){
+ var val=Math.round(v),diff=goal-val,pc=pct(v,goal||1);
+ return '<div style="--tint:'+col+'"><div class="vtRing"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="37" stroke="currentColor" opacity=".17" stroke-width="6" fill="none"/>'+(pc?'<circle cx="44" cy="44" r="37" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" transform="rotate(-90 44 44)" stroke-dasharray="'+(pc*2.32478)+' 240"/>':'')+'</svg><strong>'+vtNumber(val)+' g</strong></div><b>'+n+'</b><small>'+vtNumber(Math.abs(diff))+(diff>=0?' g kaldı':' g fazla')+'</small></div>'
+}
+function vtToday(){
+ var t=todayS(),l=logOf(t),g=goals(),burn=burned(t),net=l.kalori-burn,mt=mtargets(t),mc=macros(t),left=mt.b-l.kalori;
+ var h='<div class="vitals"><section class="vtBox vtBlue"><div class="vtTop"><div><h2>'+ic('drop')+'Su tüketimi</h2><div class="vtBig">'+vtNumber(l.su_ml)+'</div><div class="vtTarget">/ '+vtNumber(g.su)+' ml</div><p>'+(g.su>l.su_ml?vtNumber(g.su-l.su_ml)+' ml kaldı':'Hedefe ulaştın ✓')+'</p></div>'+vtDial('water',l.su_ml,g.su)+'</div><div class="vtActions">'+[200,330,500,-200].map(function(n){return '<button data-a="water" data-n="'+n+'" aria-label="'+Math.abs(n)+' mililitre su '+(n>0?'ekle':'çıkar')+'">'+(n>0?'+':'−')+Math.abs(n)+'</button>'}).join('')+'</div></section>';
+ h+='<section class="vtBox vtEnergy"><div class="vtTop"><div><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 22C3 22 2 12 8 8L9 13Q15 9 12 2C24 12 21 22 12 22Z"/></svg>Kalori dengesi</h2><div class="vtBig">'+vtNumber(Math.abs(left))+' <em>kcal</em> <small>'+(left>=0?'kaldı':'fazla')+'</small></div><p>Hedef '+vtNumber(g.kal)+' kcal</p></div>'+vtDial('fire',l.kalori,mt.b)+'</div><div class="vtStats">'+[['Alınan',l.kalori],['Yakılan',burn],['Net',net]].map(function(a){return '<div>'+a[0]+'<b>'+vtNumber(a[1])+'</b></div>'}).join('')+'</div>';
+ if(STP())h+=stpGet()?'<p>'+vtNumber(adimOf(t))+' adım · '+stepKcal(adimOf(t))+' kcal yakılana dahil</p>':'<button class="lnk2" data-a="stepson">Adım sayacını aç</button>';
+ h+='<div class="vtActions"><button class="vtAdd" data-go="food">＋ Yemek ekle</button><button data-go="sport">'+ic('dumb')+'Spor ekle</button></div><div class="vtActions vtInput"><input id="kc" type="text" inputmode="numeric" aria-label="Kalori (kcal)" placeholder="Kalori (kcal)"><button data-a="kcal">Ekle</button><button data-a="kcals">Çıkar</button></div></section>';
+ h+='<section class="vtBox"><details class="vtInfo"><summary>Bugünkü makrolar <span aria-label="Hesaplama bilgisi">i</span></summary><p>Günlük bütçe '+vtNumber(g.kal)+' + '+vtNumber(burn)+' = '+vtNumber(mt.b)+' kcal. Alev halkası bu bütçenin kullanılan kısmını gösterir. Protein hedefi kilona, diğer hedefler bütçene göre hesaplanır. Elle eklenen kaloriler makroları değiştirmez.</p></details><div class="vtMacros">'+vtMacro('Protein',mc.p,mt.p,'#27eddd')+vtMacro('Karbonhidrat',mc.k,mt.k,'#b298ff')+vtMacro('Yağ',mc.y,mt.y,'#ffc164')+'</div></section></div>';
+ return h
+}
+
 function vHow(){
  var e=neoFind(state.how||'');if(!e)return emptyV('dumb','Rehber bulunamadı','Bu hareket için henüz anlatım yok.');
  var lw=lastOf(state.how||'');
@@ -1580,17 +1654,8 @@ function vSettings(){
  return h;
 }
 function vTrack(){
- var g=goals(),l=logOf(todayS()),h='';
- h+='<div class="card"><div class="trk"><b>Su</b><span>'+l.su_ml+' / '+g.su+' ml</span></div><div class="bar big"><i style="width:'+pct(l.su_ml,g.su)+'%"></i></div><div class="quick">'+[200,330,500].map(function(n){return '<button data-a="water" data-n="'+n+'">+'+n+'</button>'}).join('')+'<button data-a="water" data-n="-200">−200</button></div></div>';
- var ya=burned(todayS()),net=l.kalori-ya,kalan=g.kal+ya-l.kalori,mc=macros(todayS());
- h+='<div class="card"><div class="trk"><b>Kalori</b><span>'+l.kalori+' / '+g.kal+' kcal</span></div><div class="bar big"><i style="width:'+pct(l.kalori,g.kal)+'%"></i></div>'+
-  '<div class="chips" style="justify-content:flex-start;margin-bottom:12px"><span>Yakılan '+ya+'</span><span>Net '+net+'</span><span>'+(kalan>=0?'Kalan '+kalan:'Fazla '+(-kalan))+'</span></div>'+
-  
-  (STP()?(stpGet()?'<p class="hint" style="margin:0 0 12px">Bugün '+fm(String(adimOf(todayS())))+' adım · yaklaşık '+stepKcal(adimOf(todayS()))+' kcal (yakılana dahil)</p>':'<div class="quick" style="margin-bottom:12px"><button data-a="stepson">Adım sayacını aç</button></div>'):'')+
-  '<div class="quick" style="margin-bottom:10px"><button data-go="food">Yemek ekle</button><button data-go="sport">Spor ekle</button></div>'+
-  '<div class="quick"><input id="kc" inputmode="numeric" placeholder="Kalori (kcal)" aria-label="Kalori"><button data-a="kcal">Ekle</button><button data-a="kcals">Çıkar</button></div></div>';
- h+=macroCard();
- h+='<div class="card"><b style="font-weight:600">Günlük hedefler</b><div class="quick" style="margin-top:10px"><input id="sg" inputmode="numeric" value="'+g.su+'" aria-label="Su hedefi (ml)"><input id="kg" inputmode="numeric" value="'+g.kal+'" aria-label="Kalori hedefi"'+(g.plan?' readonly style="opacity:.6"':'')+'><button data-a="savegoals">Kaydet</button></div><p class="hint" style="margin:8px 0 0">'+(g.plan?'Kalori hedefin antrenörünün hazırladığı beslenme listesinden gelir ('+g.kal+' kcal). Su hedefini buradan değiştirebilirsin.':(g.est?'Kalori hedefin boy, kilo ve vücut kitle indeksine göre tahmin edildi (yaş ve cinsiyet girersen daha doğru olur: Vücut Hesaplayıcı). Antrenörün sana özel hedef verirse buradan güncelle.':'Su (ml) ve kalori (kcal). Antrenörün sana özel hedef verirse buradan güncelle.'))+'</p></div>';
+ var g=goals(),h=vtToday();
+ h+='<div class="card"><b style="font-weight:600">Günlük hedefler</b><p class="hint">Su (ml) ve kalori (kcal)</p><div class="quick" style="margin-top:10px"><input id="sg" inputmode="numeric" value="'+g.su+'" aria-label="Su hedefi (ml)"><input id="kg" inputmode="numeric" value="'+g.kal+'" aria-label="Kalori hedefi"'+(g.plan?' readonly style="opacity:.6"':'')+'><button data-a="savegoals">Kaydet</button></div><p class="hint" style="margin:8px 0 0">'+(g.plan?'Kalori hedefin antrenörünün hazırladığı beslenme listesinden gelir ('+g.kal+' kcal). Su hedefini buradan değiştirebilirsin.':(g.est?'Kalori hedefin boy, kilo ve vücut kitle indeksine göre tahmin edildi (yaş ve cinsiyet girersen daha doğru olur: Vücut Hesaplayıcı). Antrenörün sana özel hedef verirse buradan güncelle.':'Su (ml) ve kalori (kcal). Antrenörün sana özel hedef verirse buradan güncelle.'))+'</p></div>';
 
  var days=D.logs.slice().sort(function(a,b){return a.gun<b.gun?1:-1}).slice(0,7);
  if(days.length)h+='<div class="sec"><h3>Son günler</h3></div><div class="card">'+days.map(function(x){return '<div class="hrow"><span>'+pd(x.gun).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'numeric'})+'</span><span>'+x.su_ml+' ml</span><span>'+x.kalori+' kcal</span></div>'}).join('')+'</div>';
