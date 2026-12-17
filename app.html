@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797542382,NATIVE_L=4;
+var BUNDLED_V=1797542567,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -491,6 +491,35 @@ body,#splash{background:#02070e}
 .light .mxLink small,.light .mxTabs button{color:#35495b}
 .light .mxTabs [aria-pressed=true]{background:#d9f9f5;box-shadow:inset 0 0 0 1px teal}
 .light .mxLink i{color:#006870}
+
+.daily{display:grid;gap:12px;margin-top:12px;grid-template-columns:minmax(0,1fr)}
+.daily .vtBox{margin:0;min-width:0}
+.daily .vtInfo summary{justify-content:space-between;font-size:clamp(16px,4.65vw,20px)}
+.dailyBudget,.dailyHead,.dailyMeter b{display:flex;align-items:center;justify-content:space-between;width:100%;gap:4px;flex-wrap:wrap}
+.dailyBudget{margin:10px 0 7px;font-size:13px;color:var(--aqua);min-height:34px}
+.dailyBudget strong{font-size:26px;letter-spacing:-.03em}
+.daily small{color:var(--vs);font-size:12px}
+.dailyBar{background:var(--line);height:6px;border-radius:8px}
+.dailyBar div{height:100%;background:linear-gradient(90deg,#1bb6dc,#41ffde);border-radius:8px;box-shadow:0 0 10px #3bffe459}
+.daily .vtMacros{margin:14px -6px 2px}
+.daily .vtMacros b{color:var(--tint)}
+.dailyPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.dailyMeter{--tone:var(--aqua);padding:12px;display:flex;flex-direction:column;justify-content:space-between}
+.dailyHeat{--tone:#ffb55a;background:radial-gradient(ellipse at 60% 30%,#c45b1024,transparent 63%),linear-gradient(135deg,#192530,#081622)}
+.dailyMeter button{width:100%;display:grid;justify-items:center}
+.dailyMeter b{font-size:16px;color:var(--tone)}.dailyMeter .ic,.dailyHead .ic{width:16px;height:16px}
+.dailyMeter .vtDial{width:clamp(82px,24vw,101px);display:block;margin:4px auto;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--tone) 21%,transparent))}
+.dailyMeter strong{font-size:clamp(17px,4.95vw,21px);letter-spacing:-.03em}
+.dailyMeter small{margin-top:2px}
+.dailyPlus{margin-top:11px;border-radius:12px;color:var(--tone);background:color-mix(in srgb,var(--tone) 9%,transparent);border:1px solid color-mix(in srgb,var(--tone) 38%,transparent);min-height:42px;font-size:14px;font-weight:650;align-items:center}
+.daily button:active{opacity:.76}
+.dailyHead h3{font-size:18px}.dailyHead button{display:flex;align-items:center;gap:4px;color:var(--aqua);font-size:14px;min-height:40px}
+.daily .coaches{margin-top:-6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.daily .coach{min-height:78px;flex-direction:row;justify-content:flex-start;padding:10px;gap:9px;background:linear-gradient(120deg,var(--surface2),var(--surface))}
+.daily .coach span{text-align:left;color:var(--text);overflow-wrap:anywhere;font-size:13px;font-weight:600}
+.daily .coach .av{height:43px;width:43px;flex:none;color:var(--aqua);border-color:var(--aqua);font-size:15px}
+.light .dailyHeat{--tone:#934000}.light .daily .vtMacros b{color:var(--text)}
+@media(max-width:355px){.dailyMeter{padding:10px 7px}.dailyPlus,.daily .coach span{font-size:12px}.daily small{font-size:11px}.daily .coach{flex-direction:column}.daily .coach span{text-align:center}}
 
 </style>
 <header class="top" id="top"></header>
@@ -1047,10 +1076,7 @@ function vHome(){
  h+=bannerH();
  if(state.upd)h+='<button class="remind" data-a="reload">'+ic('play')+'<span><b>Yeni sürüm hazır</b><small>Dokun, uygulama yenilensin</small></span>'+ic('chev')+'</button>';
  h+=quickGrid();
- h+=macroCard();
- h+=trkCard();
- if(!D.photos.some(function(x){return x.ay===ayNow()}))h+='<button class="remind" data-go="photos">'+ic('cam')+'<span><b>Bu ayın fotoğraflarını ekle</b><small>Ön, yan ve arka. '+ayLabel(ayNow())+'</small></span>'+ic('chev')+'</button>';
- if(D.coaches.length)h+='<div class="sec"><h3>Antrenörler</h3><button data-go="coaches">Tümünü Gör</button></div><div class="coaches c4">'+D.coaches.slice(0,4).map(coach).join('')+'</div>';
+ h+=dailyPanel();
  return h;
 }
 function vCoaches(){return D.coaches.length?'<div class="coaches">'+D.coaches.map(coach).join('')+'</div>':emptyV('users','Antrenör yok','Antrenörler eklenince burada görünür.')}
@@ -1324,6 +1350,22 @@ function mxView(){
  return h+link('calc','scale','Yağ ve kas hesapla','Vücut kompozisyonu ve günlük kalori','#45ffe1')+link('photos','cam','Gelişim fotoğrafları','Aylık değişimini karşılaştır','#ba9aff')+link('profile','user','Hedefim',(D.profile||{}).hedef||'Profilinden hedef belirle','#ffbc68')+'</section>';
 }
 
+// Ana sayfa, günlük beslenme ve antrenörler
+function dailyPanel(){
+ const t=todayS(),g=goals(),l=logOf(t),m=macros(t),a=mtargets(t),left=a.b-l.kalori,water=l.su_ml;
+ const liters=n=>fm(n/1000)+' L',kcal=n=>vtNumber(n)+' kcal';
+ const dial=(isWater,title,value,goal,action)=>'<section class="vtBox dailyMeter '+(isWater?'vtBlue':'dailyHeat')+'"><button data-go="track"><b>'+title+ic('chev')+'</b>'+vtDial(isWater?'water':'fire',isWater?water:l.kalori,isWater?g.su:a.b)+'<strong>'+value+'</strong><small>'+goal+'</small></button>'+action+'</section>';
+ let h='<div class="daily vitals"><section class="vtBox vtBlue"><details class="vtInfo"><summary>Bugünkü beslenme planın <span aria-label="Hesaplama bilgisi">i</span></summary><p>Günlük hedef '+kcal(g.kal)+'. Yakılan '+kcal(burned(t))+' bütçene eklenir. Protein hedefi kilona, yağ ve karbonhidrat hedefleri kalan bütçeye göre hesaplanır.</p></details>'+
+ '<button class="dailyBudget" data-go="track"><span><strong>'+vtNumber(Math.abs(left))+'</strong> kcal '+(left>=0?'kaldı':'fazla')+'</span><small>'+vtNumber(l.kalori)+' / '+kcal(a.b)+'</small></button>'+
+ '<div class="dailyBar"><div style="width:'+pct(l.kalori,a.b)+'%"></div></div><div class="vtMacros">'+
+ vtMacro('Protein',m.p,a.p,'#27eddd')+vtMacro('Karbonhidrat',m.k,a.k,'#b298ff')+vtMacro('Yağ',m.y,a.y,'#ffc164')+'</div></section>';
+ h+='<div class="dailyPair">'+dial(true,'Su',liters(water),'Hedef '+liters(g.su),'<button class="dailyPlus" data-a="water" data-n="250" aria-label="250 mililitre su ekle">＋ 250 ml</button>')+
+ dial(false,'Kalori',kcal(l.kalori),'Bütçe '+kcal(a.b),'<button class="dailyPlus" data-go="food">＋ Yemek ekle</button>')+'</div>';
+ if(!D.photos.some(x=>x.ay===ayNow()))h+='<button class="mxLink" style="--mc:#ba9aff" data-go="photos"><i>'+ic('cam')+'</i><span>Gelişim fotoğraflarını ekle<small>'+ayLabel(ayNow())+' · Ön, yan ve arka</small></span>'+ic('chev')+'</button>';
+ if(D.coaches.length)h+='<div class="dailyHead"><h3>Antrenörler</h3><button data-go="coaches">Tümünü gör '+ic('chev')+'</button></div><div class="coaches">'+D.coaches.slice(0,4).map(coach).join('')+'</div>';
+ return h+'</div>'
+}
+
 function vHow(){
  var e=neoFind(state.how||'');if(!e)return emptyV('dumb','Rehber bulunamadı','Bu hareket için henüz anlatım yok.');
  var lw=lastOf(state.how||'');
@@ -1594,11 +1636,6 @@ function fGram(f){var v=num(state.fg)||0;return state.fu==='a'?Math.round(v*f[5]
 function foodCalc(f,g){var k=f[1]*g/100;return {kcal:Math.round(k),p:f[2]*g/100,k:f[3]*g/100,y:f[4]*g/100}}
 
 function mtargets(g){var b=goals().kal+burned(g),w=wkg(),p=Math.min(1.8*w,.4*b/4),y=.25*b/9,k=Math.max(0,(b-4*p-9*y)/4);return {b:b,p:Math.round(p),k:Math.round(k),y:Math.round(y)}}
-function macroCard(){
- var t=todayS(),mt=mtargets(t),mc=macros(t),l=logOf(t),ya=burned(t),kalan=mt.b-l.kalori;
- function ring(n,v,h,op){var pc=Math.min(100,Math.round(v*100/(h||1))),r=h-v;return '<div class="mr"><svg width="86" height="86" viewBox="0 0 86 86" role="img" aria-label="'+n+'"><circle cx="43" cy="43" r="35" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="43" cy="43" r="35" fill="none" stroke="var(--accent)" stroke-opacity="'+op+'" stroke-width="7" stroke-linecap="round" stroke-dasharray="'+(pc*2.199).toFixed(1)+' 220" transform="rotate(-90 43 43)"/><text x="43" y="48" text-anchor="middle" font-size="15" font-weight="600" fill="var(--text)">'+fm(v.toFixed(0))+'g</text></svg><b>'+n+'</b><small>'+(r>=0?fm(r.toFixed(0))+' g kaldı':fm((-r).toFixed(0))+' g fazla')+'</small></div>'}
- return '<div class="card"><div class="trk"><b style="font-weight:600">Bugünkü beslenme planın</b><span style="font-size:12px;color:var(--muted)">'+l.kalori+' / '+mt.b+' kcal</span></div><p class="hint" style="margin:4px 0 12px">Hedef '+goals().kal+(ya?' + yakılan '+ya:'')+' kcal · '+(kalan>=0?'Kalan '+kalan:'Fazla '+(-kalan))+' kcal</p><div class="mrs">'+ring('Protein',mc.p,mt.p,1)+ring('Karbonhidrat',mc.k,mt.k,.7)+ring('Yağ',mc.y,mt.y,.45)+'</div><p class="hint" style="margin:12px 0 0">Yaktığın kalori günlük bütçene eklenir. Protein kilona göre, yağ ve karbonhidrat kalan bütçeye göre hesaplanır.</p></div>';
-}
 function vFood(){
  var t=todayS(),h='';
  if(state.fai)return vAI();
@@ -1689,12 +1726,6 @@ function remGet(){var v={};try{v=JSON.parse(localStorage.getItem('hifit_rem'))||
 function remSet(v){try{localStorage.setItem('hifit_rem',JSON.stringify(v))}catch(e){}}
 function lastSu(){try{return +localStorage.getItem('hifit_lastsu')||0}catch(e){return 0}}
 function lastSuSet(t){try{localStorage.setItem('hifit_lastsu',String(t))}catch(e){}}
-function trkCard(){
- var g=goals(),l=logOf(todayS());
- function rg(v,h,col,txt){var pc=Math.min(100,Math.round(v*100/(h||1)));return '<svg width="92" height="92" viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="46" cy="46" r="38" fill="none" stroke="'+col+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+(pc*2.388).toFixed(1)+' 239" transform="rotate(-90 46 46)"/><text x="46" y="51" text-anchor="middle" font-size="'+(txt.length>4?16:18)+'" font-weight="600" fill="var(--text)">'+txt+'</text></svg>'}
- var sl=fm((l.su_ml/1000).toFixed(1).replace(/\.0$/,''))+' L';
- return '<div class="trkc2" data-go="track" role="button" tabindex="0" aria-label="Su ve kalori"><div class="tt"><div>'+rg(l.su_ml,g.su,'var(--text)',sl)+'<b>Su</b><small>hedef '+fm((g.su/1000).toFixed(1).replace(/\.0$/,''))+' L</small><button class="wp wp2" data-a="water" data-n="250" aria-label="250 ml su ekle">+</button></div><div>'+rg(l.kalori,g.kal,'var(--muted)',String(l.kalori))+'<b>Kalori</b><small>hedef '+g.kal+' kcal</small><span class="wp0"></span></div></div></div>';
-}
 function vSettings(){
  var r=remGet(),h='';
  h+='<div class="card"><b style="font-weight:600">Hatırlatmalar</b>'+
