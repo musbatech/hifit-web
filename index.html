@@ -3365,7 +3365,7 @@ const NC=(()=>{
  async function load(){
  if(owner!==S.me.id){owner=S.me.id;list=[];shelf=[];restore();reset();query=status=gymFilter=''}
  try{const r=await sb.rpc('nutrition_queue');if(r.error)throw r.error;list=r.data||[];error=''}
- catch(ex){list=[];error='Beslenme verileri okunamadı. Bağlantıyı ve nutrition2050.sql kurulumunu kontrol edin.'}
+ catch(ex){list=[];error='Beslenme verileri okunamadı: '+((ex&&ex.message)||ex)+'. nutrition2050.sql dosyasını Supabase SQL Editor\'da çalıştırdığından emin ol.'}
  }
  function start(p){
  person=p;day=Nut.today();mode='edit';approved=false;feedback='';done=[];
@@ -4162,7 +4162,7 @@ document.addEventListener('click',function(e){
  else if(a==='qrfull'){clearTimeout(qrTimer);S.qrOn=0;S.qry=el.dataset.y==='cikis'?'cikis':'giris';S.qrf=true;S.qrc='';render();try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
  else if(a==='qrclose'){S.qrf=false;render();try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
  else if(a==='unzoom'){S.zoom='';render()}
- else if(a==='nav')go(el.dataset.s,!!el.closest('.subs'));
+ else if(a==='nav'){var ns=el.dataset.s;go(ns,!!el.closest('.subs'));if(ns==='merkez'&&isSuper())NC.load().then(render)}
  else if(a==='menu'){S.menu=!S.menu;render()}
  else if(a==='menuclose'){S.menu=false;render()}
  else if(a==='stab'){S.st=el.dataset.v;render()}
