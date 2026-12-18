@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797577772,NATIVE_L=4;
+var BUNDLED_V=1797577899,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -1665,8 +1665,8 @@ const Nut=(()=>{
 })();
 
 function nuMobile(){
- let plan=D.nuWeek||[],d=state.nuDay??Nut.today(),tab=state.nuTab??-1;
- let tabs='<div class="nu"><div class="nuFlex">'+['Planım','Zayıf','Orta','Kilolu'].map((n,i)=>'<button class="'+(tab===i-1?'active':'')+'" data-nut="'+(i-1)+'">'+n+'</button>').join('')+'</div></div>';
+ let plan=D.nuWeek||[],d=state.nuDay??Nut.today(),tab=-1;
+ let tabs='';
  if(tab>=0)return tabs+'<section class="nu"><div class="nuWarn">'+Nut.names[tab]+' • Yetişkinler için örnektir. Alerji ve özel ihtiyaçlarını uzmana bildir.</div><button class="primary" data-nask="'+tab+'">Bu örnekle plan talep et</button>'+Nut.card(Nut.make(tab),d,[],true)+'</section>';
  const seen=D.fl.filter(x=>x.gun===todayS()&&x.plan_key&&String(x.plan_key).split('/')[0]===D.nuStamp).map(x=>+x.plan_key.split('/')[1]);
  return tabs+(plan.length?Nut.card(plan,d,seen):emptyV('card','Henüz atanmış plan yok','Örnek menüleri inceleyebilir veya uzmanından program talep edebilirsin.'))+'<div style="margin-top:14px">'+reqBtn('beslenme')+'</div>'
