@@ -4223,32 +4223,62 @@ function drawer(){
 var IMPL={};
 function impLoad(f){return IMPL[f]||(IMPL[f]=new Promise(function(ok,no){var e=document.createElement('script');e.src='vendor/'+f+'?v=1';e.onload=ok;e.onerror=function(){IMPL[f]=null;no(new Error('Dosya okuyucu yüklenemedi. İnternet bağlantını kontrol et'))};document.head.appendChild(e)}))}
 var IMPN=/[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]/;
+function impDate(v){
+ if(v==null||v==='')return '';
+ if(v instanceof Date){var d0=new Date(v.getTime()+12*36e5);return d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0')}
+ var t=String(v).trim(),m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+ if(!m){var q=t.match(/^(\d{1,2})[./\-](\d{1,2})[./\-](\d{2,4})/);if(q)m=[0,q[3].length===2?'20'+q[3]:q[3],q[2],q[1]]}
+ if(!m)return '';var y=+m[1],mo=+m[2],d=+m[3];if(y<2000||y>2100||mo<1||mo>12||d<1||d>31)return '';
+ return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')
+}
+function impNum(v){if(v==null||v==='')return null;var t=String(v).replace(/[^\d.,\-]/g,'');if(!t)return null;if(/,\d{1,2}$/.test(t))t=t.replace(/\./g,'').replace(',','.');else t=t.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');var n=parseFloat(t);return isFinite(n)?n:null}
+var IMPH=[['ad',/^(ad|adı|isim|üye adı|ad soyad|adı soyadı|isim soyisim|üye)$/],['soyad',/^(soyad|soyadı|soyisim)$/],['tc',/^(tc|tc no|tc kimlik|tc kimlik no|tckn|kimlik|kimlik no|t\.?c\.?.*)$/],['tel',/^(tel|telefon|telefon no|gsm|cep|cep tel|cep telefonu|iletişim)$/],['paket',/^(paket|paket adı|üyelik|üyelik türü|üyelik tipi|abonelik|program|üyelik paketi)$/],['bitis',/^(bitiş|bitiş tarihi|üyelik bitiş|üyelik bitişi|son tarih|bitim|bitiş tar\.?|son gün)$/],['bas',/^(başlangıç|başlangıç tarihi|üyelik başlangıç|kayıt|kayıt tarihi|başlama|başlama tarihi|giriş tarihi)$/],['tutar',/^(tutar|ücret|ödeme|ödenen|fiyat|alınan ödeme|ödenen tutar|bedel)$/],['cins',/^(cinsiyet|cins)$/],['dogum',/^(doğum|doğum tarihi|doğum yılı|d\.tarihi)$/],['yas',/^(yaş)$/],['boy',/^(boy|boy cm|boy \(cm\))$/],['kilo',/^(kilo|kilo kg|kilo \(kg\)|ağırlık)$/],['hedef',/^(hedef|amaç)$/],['ant',/^(antrenör|antrenörü|hoca|eğitmen|koç)$/]];
+function impHead(r){var map={},n=0;r.forEach(function(c,i){var t=String(c==null?'':c).toLocaleLowerCase('tr-TR').replace(/\s+/g,' ').trim();if(!t)return;for(var k=0;k<IMPH.length;k++)if(IMPH[k][1].test(t)&&map[IMPH[k][0]]===undefined){map[IMPH[k][0]]=i;n++;break}});return n>=2&&(map.ad!==undefined||map.soyad!==undefined||map.tc!==undefined)?map:null}
 function impRows(rows){
- var out=[],seen={},have={};members.forEach(function(m){if(m.tc)have[m.tc]=1});
+ var out=[],seen={},have={},map=null;members.forEach(function(m){if(m.tc)have[m.tc]=1});
  rows.forEach(function(r){
-  var cells=r.map(function(c){return String(c==null?'':c).replace(/\s+/g,' ').trim()}).filter(Boolean);
+  var h=impHead(r);if(h){map=h;return}
+  var raw=r.map(function(c){return c==null?'':c});
+  var cells=raw.map(function(c){return c instanceof Date?impDate(c):String(c).replace(/\s+/g,' ').trim()}).filter(Boolean);
   if(!cells.length)return;
+  var f={};
+  if(map){Object.keys(map).forEach(function(k){var v=raw[map[k]];f[k]=v instanceof Date?v:(v==null?'':String(v).replace(/\s+/g,' ').trim())})}
   var tc='',tel='',names=[];
-  cells.forEach(function(c){var dg=c.replace(/[\s.\-()+]/g,'');
-   if(!tc&&/^[1-9]\d{10}$/.test(dg)){tc=dg;return}
-   if(!tel&&/^(90|0)?5\d{9}$/.test(dg)){tel=dg.replace(/^90/,'');if(tel[0]!=='0')tel='0'+tel;return}
-   if(IMPN.test(c)&&!/\d/.test(c))names.push(c)});
+  if(map){var dg0=String(f.tc||'').replace(/[\s.\-]/g,'');if(/^[1-9]\d{10}$/.test(dg0))tc=dg0;
+   var tl0=String(f.tel||'').replace(/\D/g,'').replace(/^90/,'');if(/^5\d{9}$/.test(tl0))tl0='0'+tl0;if(/^05\d{9}$/.test(tl0))tel=tl0;
+   names=[f.ad,f.soyad].filter(Boolean).map(String)}
+  if(!tc||!names.length){names=map?names:[];
+   cells.forEach(function(c){var dg=c.replace(/[\s.\-()+]/g,'');
+    if(!tc&&/^[1-9]\d{10}$/.test(dg)){tc=dg;return}
+    if(!tel&&/^(90|0)?5\d{9}$/.test(dg)){tel=dg.replace(/^90/,'');if(tel[0]!=='0')tel='0'+tel;return}
+    if(!map&&IMPN.test(c)&&!/\d/.test(c))names.push(c)})}
   var ad=names.join(' ');
   if(!tc||!ad){var t=cells.join(' ');if(!tc){var mt=t.match(/(?:^|\D)([1-9]\d{10})(?!\d)/)||t.replace(/(\d)[ .](?=\d)/g,'$1').match(/(?:^|\D)([1-9]\d{10})(?!\d)/);if(mt)tc=mt[1];t=t.replace(tc,' ');if(!tel){var mp=t.match(/(?:^|\D)((?:\+?90|0)?\s?5\d{2}[\s.\-]?\d{3}[\s.\-]?\d{2}[\s.\-]?\d{2})(?!\d)/);if(mp){tel=mp[1].replace(/\D/g,'').replace(/^90/,'');if(tel[0]!=='0')tel='0'+tel}}}
    if(!ad){ad=t.replace(/\d[\d\s.\-()+]*/g,' ').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû\s'.]/g,' ').replace(/\s+/g,' ').trim()}}
   ad=ad.replace(/\s+/g,' ').trim();
   if(!tc&&/^(sıra|no|ad|soyad|ad soyad|adı soyadı|üye|tc|tc kimlik|telefon|tel|üyelik)\b/i.test(ad))return;
   if(!tc&&ad.length<3)return;
+  var x={ad:ad.slice(0,80),tc:tc,tel:tel,paket:'',bitis:'',bas:'',tutar:0,cins:'',yas:null,boy:null,kilo:null,hedef:'',ant:''};
+  if(map){
+   x.paket=String(f.paket||'').slice(0,60);x.bitis=impDate(f.bitis);x.bas=impDate(f.bas);
+   var tu=impNum(f.tutar);x.tutar=tu&&tu>0?Math.round(tu):0;
+   var cg=String(f.cins||'').toLocaleLowerCase('tr-TR').trim();x.cins=/^(e|erkek|bay|m|male)$/.test(cg)?'E':/^(k|kadın|kadin|bayan|f|female)$/.test(cg)?'K':'';
+   var ys=impNum(f.yas);if(ys&&ys>=10&&ys<=100)x.yas=Math.round(ys);
+   var dt=impDate(f.dogum);if(dt){x.yas=new Date().getFullYear()-(+dt.slice(0,4))}else if(f.dogum&&/^(19|20)\d{2}$/.test(String(f.dogum).trim())){x.yas=new Date().getFullYear()-(+String(f.dogum).trim())}
+   var bo=impNum(f.boy);if(bo){if(bo<3)bo*=100;if(bo>=100&&bo<=250)x.boy=Math.round(bo)}
+   var ki=impNum(f.kilo);if(ki&&ki>=25&&ki<=400)x.kilo=ki;
+   x.hedef=String(f.hedef||'').slice(0,40);x.ant=String(f.ant||'')
+  }
   var st='ok';
   if(!tc)st='TC bulunamadı';else if(ad.length<3)st='Ad bulunamadı';else if(have[tc])st='Zaten kayıtlı';else if(seen[tc])st='Dosyada tekrar';
   if(tc)seen[tc]=1;
-  out.push({ad:ad.slice(0,80),tc:tc,tel:tel,st:st,on:st==='ok'})
+  x.st=st;x.on=st==='ok';out.push(x)
  });
  return out
 }
 function impText(buf){var u=new Uint8Array(buf),t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){t=new TextDecoder('windows-1254').decode(u)}
  return t.replace(/^\uFEFF/,'').split(/\r?\n/).map(function(l){return l.split(/[;\t]|\s{2,}|,(?=\s*\S)/)})}
-async function impXlsx(buf){await impLoad('xlsx.js');var wb=XLSX.read(buf,{type:'array'}),r=[];wb.SheetNames.forEach(function(n){r=r.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}))});return r}
+async function impXlsx(buf){await impLoad('xlsx.js');var wb=XLSX.read(buf,{type:'array',cellDates:true}),r=[];wb.SheetNames.forEach(function(n){r=r.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''}))});return r}
 async function impDocx(buf){await impLoad('fflate.js');var f=fflate.unzipSync(new Uint8Array(buf));if(!f['word/document.xml'])throw new Error('Word dosyası okunamadı (.docx olmalı)');
  var x=new DOMParser().parseFromString(fflate.strFromU8(f['word/document.xml']),'application/xml'),r=[];
  function ptxt(p){var s='',n=p.getElementsByTagName('*');for(var i=0;i<n.length;i++){var q=n[i].nodeName;if(q==='w:t')s+=n[i].textContent;else if(q==='w:tab')s+='\t'}return s}
@@ -4276,20 +4306,20 @@ async function impFile(fl){
 function impModal(){
  var I=S.imp;
  if(!isAdmin())return '<div class="ov c" data-a="close"><div class="mo" data-stop="1" role="dialog"><h2>Üye aktar</h2><p style="line-height:1.5;margin-bottom:14px">Üyeleri yalnızca salon sahibi / yönetici aktarabilir.</p><div class="tools" style="margin:0;justify-content:flex-end"><button class="b" data-a="close">Tamam</button></div></div></div>';
- var h='<div class="ov c" data-a="'+(I.busy?'noop':'close')+'"><div class="mo" data-stop="1" role="dialog" aria-label="Üye aktar" style="width:min(720px,calc(100% - 24px))"><h2>Üye aktar</h2>';
+ var h='<div class="ov c" data-a="'+(I.busy?'noop':'close')+'"><div class="mo" data-stop="1" role="dialog" aria-label="Üye aktar" style="width:min(980px,calc(100% - 24px))"><h2>Üye aktar</h2>';
  if(I.res){
   h+='<p style="margin:10px 0"><b style="color:var(--ok)">'+I.res.ok+' üye eklendi</b>'+(I.res.bad.length?' · <b style="color:var(--warn)">'+I.res.bad.length+' eklenemedi</b>':'')+'</p>';
   if(I.res.bad.length)h+='<div class="tw" style="max-height:200px;overflow:auto;margin-bottom:12px"><table><thead><tr><th>Ad</th><th>TC</th><th>Neden</th></tr></thead><tbody>'+I.res.bad.map(function(b){return '<tr><td>'+esc(b.ad)+'</td><td>'+esc(b.tc)+'</td><td>'+esc(b.e)+'</td></tr>'}).join('')+'</tbody></table></div>';
   h+='<p style="color:var(--muted);font-size:13px;line-height:1.5">Üyeler uygulamaya TC kimlik no ve şifre <b>123456</b> ile girer. İlk girişte kendi şifrelerini belirlerler.</p><div class="tools" style="margin:12px 0 0;justify-content:flex-end"><button class="b" data-a="close">Tamam</button></div></div></div>';return h}
- h+='<p style="color:var(--muted);font-size:14px;line-height:1.5;margin:8px 0 12px">Salonundaki üyeleri Excel, Word, PDF ya da metin dosyası olarak yükle. Dosyada her üye için ad soyad ve TC kimlik no olmalı, telefon varsa o da alınır. Sütun sırası önemli değil.</p>';
+ h+='<p style="color:var(--muted);font-size:14px;line-height:1.5;margin:8px 0 12px">Salonundaki üyeleri Excel, Word, PDF ya da metin dosyası olarak yükle. Dosyada her üye için ad soyad ve TC kimlik no olmalı. Paket, bitiş tarihi, ödeme tutarı, telefon, cinsiyet, doğum tarihi/yaş, boy, kilo, hedef ve antrenör sütunları da olabilir; ilk satıra sütun başlıklarını yaz. Sütun sırası önemli değil.</p>';
  h+='<input class="in" type="file" id="impf" data-c="impf" accept=".xlsx,.xls,.csv,.txt,.docx,.pdf,.ods" style="max-width:100%"'+(I.busy?' disabled':'')+'>';
  if(I.load)h+='<p style="margin:12px 0">Dosya okunuyor…</p>';
  if(I.err)h+='<p style="margin:12px 0;color:var(--warn)">'+esc(I.err)+'</p>';
  if(I.rows&&I.rows.length){
   var n=I.rows.filter(function(r){return r.on}).length;
-  h+='<div class="tools" style="margin:14px 0 8px"><label style="display:flex;gap:6px;align-items:center">Paket süresi <select class="in" id="impay" data-c="impay">'+[1,2,3,4,6,9,12].map(function(a){return '<option value="'+a+'"'+(I.ay===a?' selected':'')+'>'+a+' aylık</option>'}).join('')+'</select></label><span style="color:var(--muted);font-size:13px">'+I.rows.length+' satır okundu</span></div>';
-  h+='<div class="tw" style="max-height:300px;overflow:auto"><table><thead><tr><th></th><th>Ad soyad</th><th>TC</th><th>Telefon</th><th>Durum</th></tr></thead><tbody>'+I.rows.map(function(r,i){return '<tr><td><input type="checkbox" data-c="impck" data-i="'+i+'"'+(r.on?' checked':'')+(r.tc&&r.ad.length>=3&&r.st==='ok'?'':' disabled')+' aria-label="Seç"></td><td>'+esc(r.ad)+'</td><td>'+esc(r.tc)+'</td><td>'+esc(r.tel)+'</td><td>'+(r.st==='ok'?'<span class="pill">Hazır</span>':'<span class="pill w">'+esc(r.st)+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div>';
-  h+='<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0">Zaten kayıtlı, tekrar eden ya da TC\'si okunamayan satırlar eklenmez. Tüm üyeler seçtiğin paket süresiyle, ödeme alınmamış olarak açılır.</p>';
+  h+='<div class="tools" style="margin:14px 0 8px"><label style="display:flex;gap:6px;align-items:center">Dosyada bitiş tarihi yoksa paket süresi <select class="in" id="impay" data-c="impay">'+[1,2,3,4,6,9,12].map(function(a){return '<option value="'+a+'"'+(I.ay===a?' selected':'')+'>'+a+' aylık</option>'}).join('')+'</select></label><span style="color:var(--muted);font-size:13px">'+I.rows.length+' satır okundu</span></div>';
+  h+='<div class="tw" style="max-height:320px;overflow:auto"><table style="white-space:nowrap;font-size:13px"><thead><tr><th></th><th>Ad soyad</th><th>TC</th><th>Telefon</th><th>Paket</th><th>Bitiş</th><th>Ödeme</th><th>Durum</th></tr></thead><tbody>'+I.rows.map(function(r,i){return '<tr><td><input type="checkbox" data-c="impck" data-i="'+i+'"'+(r.on?' checked':'')+(r.tc&&r.ad.length>=3&&r.st==='ok'?'':' disabled')+' aria-label="Seç"></td><td>'+esc(r.ad)+'</td><td>'+esc(r.tc)+'</td><td>'+esc(r.tel)+'</td><td>'+esc(r.paket||'—')+'</td><td>'+esc(r.bitis?r.bitis.split('-').reverse().join('.'):'—')+'</td><td>'+(r.tutar?tl(r.tutar):'—')+'</td><td>'+(r.st==='ok'?'<span class="pill">Hazır</span>':'<span class="pill w">'+esc(r.st)+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0">Zaten kayıtlı, tekrar eden ya da TC\'si okunamayan satırlar eklenmez. Dosyada paket, bitiş tarihi, ödeme, cinsiyet, yaş, boy, kilo, hedef ve antrenör sütunları varsa onlar da aktarılır.</p>';
   h+=I.busy?'<p><b>Ekleniyor… '+I.done+' / '+n+'</b></p>':'<div class="tools" style="margin:0;justify-content:flex-end"><button class="d" data-a="close">Vazgeç</button><button class="b" data-a="impgo"'+(n?'':' disabled')+'>'+n+' üyeyi ekle</button></div>'}
  else if(!I.load&&!I.err&&I.rows)h+='<p style="margin:12px 0;color:var(--warn)">Dosyada üye bulunamadı. Ad soyad ve 11 haneli TC kimlik no olan satırlar gerekir. PDF fotoğraf/tarama ise yazıya çevrilemez.</p>';
  if(!(I.rows&&I.rows.length)&&!I.busy)h+='<div class="tools" style="margin:14px 0 0;justify-content:flex-end"><button class="d" data-a="close">Vazgeç</button></div>';
@@ -4299,7 +4329,7 @@ async function impGo(){
  var I=S.imp,list=I.rows.filter(function(r){return r.on});if(!list.length||I.busy)return;
  I.busy=1;I.done=0;var bad=[],ok=0;render();
  for(var i=0;i<list.length;i++){var r=list[i];
-  try{var x=await sb.rpc('create_member',{p_ad:r.ad,p_tc:r.tc,p_tel:r.tel,p_ay:I.ay,p_tutar:0,p_paket:null});if(x.error)throw x.error;ok++}catch(e){bad.push({ad:r.ad,tc:r.tc,e:(e&&e.message)||String(e)})}
+  try{var an=r.ant?staff.filter(function(t){return String(t.ad).toLocaleLowerCase('tr-TR')===r.ant.toLocaleLowerCase('tr-TR')})[0]:null;var x=await sb.rpc('import_member',{p_ad:r.ad,p_tc:r.tc,p_tel:r.tel,p_paket:r.paket||null,p_bitis:r.bitis||null,p_bas:r.bas||null,p_tutar:r.tutar||0,p_cins:r.cins||null,p_yas:r.yas,p_boy:r.boy,p_kilo:r.kilo,p_hedef:r.hedef||null,p_ant:an?an.id:null,p_ay:I.ay});if(x.error)throw x.error;ok++}catch(e){bad.push({ad:r.ad,tc:r.tc,e:/import_member|schema cache|does not exist/i.test((e&&e.message)||'')?'uye_aktar.sql dosyasını SQL Editor\'da bir kez çalıştır':((e&&e.message)||String(e))})}
   I.done=i+1;if(i%5===4||i===list.length-1){var el=document.querySelector('[data-a=impgo]');render()}
  }
  I.busy=0;I.res={ok:ok,bad:bad};try{await loadAll()}catch(e){}render()
