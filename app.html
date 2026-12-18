@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797544827,NATIVE_L=4;
+var BUNDLED_V=1797568905,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -1060,8 +1060,17 @@ function unseen(){var s=seenGet();return D.notes.filter(function(n){return n.z>s
 function daysLeft(){var b=D.profile&&D.profile.bitis;if(!b)return null;return Math.round((pd(b)-pd(todayS()))/864e5)}
 
 /* ---------- gezinme ---------- */
-function go(s,back){if(!back&&state.screen!==s){state.stack.push(state.screen)}state.screen=s;render();view.scrollTop=0}
-function back(){var s=state.stack.pop()||'home';go(s,true)}
+var histN=0;
+function go(s,back){if(!back&&state.screen!==s){state.stack.push(state.screen);try{history.pushState({hf:1},'');histN++}catch(e){}}state.screen=s;render();view.scrollTop=0}
+function back(){
+  /* uygulama içi geri: telefonun geri tuşuyla aynı yolu kullanır */
+  if(state.stack.length&&histN>0){try{history.back();return}catch(e){}}
+  var s=state.stack.pop()||'home';go(s,true)}
+/* Telefonun geri tuşu: önce uygulama içinde bir önceki ekrana dön, ana ekrandaysa uygulamadan çık */
+window.addEventListener('popstate',function(){
+  if(histN>0)histN--;
+  if(state.view==='app'&&state.stack.length){var s=state.stack.pop();go(s,true)}
+});
 function header(){
  var s=state.screen,h='';
  if(s==='home'){
