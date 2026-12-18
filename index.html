@@ -3472,7 +3472,6 @@ const NC=(()=>{
  form={goal:PlanTR.infer(p.hedef),avoid:'',boy:p.boy||'',kilo:p.kilo||'',yas:p.yas||'',sex:p.sex||'',factor:activity?({'Düşük':'1.2','Hafif':'1.375','Orta':'1.55','Yüksek':'1.725'})[activity[1]]:'',target:explicit?.[1]||p.target||'',note:p.plan[0]?.note||''};
  cat=p.plan[0]?.cat??1;
  week=p.plan.length?(p.plan[0].day==null?Nut.days.flatMap((_,day)=>copy(p.plan).map(x=>({...x,day}))):copy(p.plan)):Nut.make(cat);
- if(p.uid&&!p.plan.length){try{generate()}catch(err){autoNote=err.message;week=[]}}
  }
  function calc(f){
  let a=+f.yas,h=+f.boy,w=+f.kilo;
@@ -3483,7 +3482,7 @@ const NC=(()=>{
  }
  function rows(){
  const arr=list.map((p,i)=>[p,i]).filter(([p])=>(!status||p.status===status)&&(!gymFilter||gymFilter===p.kod)&&[p.ad,p.salon,p.hedef,p.kod].join(' ').toLocaleLowerCase('tr-TR').includes(query.toLocaleLowerCase('tr-TR')));
- return arr.map(([p,i])=>'<div class="nuItem"><div><b>'+e(p.ad)+'</b><small>'+e(p.salon)+' · '+e(p.kod)+'</small></div><div>'+e(p.hedef||'Hedef yok')+'<small>'+e([p.yas&&p.yas+' yaş',p.boy&&p.boy+' cm',p.kilo&&p.kilo+' kg'].filter(Boolean).join(' · '))+'</small></div><div>'+e(p.note||'—')+'</div><div><strong style="color:var(--nc'+(p.status==='bekliyor'?2:0)+')">'+e(statuses[p.status])+'</strong><small>'+(p.time?new Date(p.time).toLocaleDateString('tr-TR'):'')+'</small></div>'+btn('open',p.plan.length?'Düzenle':'✦ Otomatik plan',i)+'</div>').join('')||'<p>Eşleşen üye yok.</p>'
+ return arr.map(([p,i])=>'<div class="nuItem"><div><b>'+e(p.ad)+'</b><small>'+e(p.salon)+' · '+e(p.kod)+'</small></div><div>'+e(p.hedef||'Hedef yok')+'<small>'+e([p.yas&&p.yas+' yaş',p.boy&&p.boy+' cm',p.kilo&&p.kilo+' kg'].filter(Boolean).join(' · '))+'</small></div><div>'+e(p.note||'—')+'</div><div><strong style="color:var(--nc'+(p.status==='bekliyor'?2:0)+')">'+e(statuses[p.status])+'</strong><small>'+(p.time?new Date(p.time).toLocaleDateString('tr-TR'):'')+'</small></div>'+btn('open',p.plan.length?'Düzenle':'Plan hazırla',i)+'</div>').join('')||'<p>Eşleşen üye yok.</p>'
  }
  function queue(){
  return catalog()+'<div class="nuStats">'+[['Üye',new Set(list.map(p=>p.uid)).size],['Bekleyen talep',list.filter(p=>p.status==='bekliyor').length],['Aktif plan',new Set(list.filter(p=>p.plan.length).map(p=>p.uid)).size]].map(([n,v])=>'<div class="nuStat"><small>'+n+'</small><b>'+v+'</b></div>').join('')+'</div><div class="nuBox nuHero"><div class="nuRow"><b>Haftalık programlar</b>'+btn('library','Şablon oluştur')+'</div><p>Bir üyeyi seçerek hazır menüyü ölçülerine ve tercihine göre düzenle.</p><div class="nuFlex">'+Nut.names.map((n,i)=>btn('template',n,i)).join('')+'</div></div><div class="nuBox"><div class="nuFlex"><input id="ncSearch" type="search" placeholder="Üye, hedef veya salon ara" value="'+e(query)+'">'+sel('salon',[['','Tüm salonlar'],...new Map(list.map(p=>[p.kod,p.salon]))],gymFilter)+sel('durum',[['','Tüm durumlar'],...Object.entries(statuses)],status)+'</div><br><div id="ncList">'+rows()+'</div></div>'
@@ -3521,7 +3520,7 @@ const NC=(()=>{
  }
  function meal(m){
  let i=week.indexOf(m);
- return '<section class="nuBox"><div class="nuFlex">'+field('Öğün','m.'+i+'.ad',m.ad,'text')+field('Saat','m.'+i+'.saat',m.saat,'time')+(m.strategy&&m.foods?btn('swap','Alternatif bul',i):'')+btn('del','Öğünü sil',i)+'</div>'+
+ return '<section class="nuBox"><div class="nuFlex">'+field('Öğün','m.'+i+'.ad',m.ad,'text')+field('Saat','m.'+i+'.saat',m.saat,'time')+btn('del','Öğünü sil',i)+'</div>'+
  (m.foods?m.foods.map((f,j)=>'<div class="nuFood"><span>'+e(f.ad)+(f.parts?'<details><summary>İçerik</summary><small>'+e(f.parts)+'</small></details>':'')+'</span><input type="number" min="1" max="5000" aria-label="'+e(f.ad)+' gram" data-nfield="g.'+i+'.'+j+'" value="'+e(f.gram)+'"><small id="ncK'+i+'x'+j+'">'+Math.round(f.gram*f.unit[0]/100)+' kcal</small>'+btn('remove','×',i+'.'+j)+'</div>').join('')+
  '<div class="nuFlex"><input list="nutritionFoods" placeholder="Besin ara" id="ncFood'+i+'"><input aria-label="Gram" type="number" placeholder="Gram" id="ncGram'+i+'">'+btn('add','+ Ekle',i)+'</div><small>Gram girilmezse bir porsiyon eklenir.</small>':
  field('İçerik','m.'+i+'.icerik',m.icerik,'text')+field('Enerji (kcal)','m.'+i+'.kal',m.kal))+
@@ -3532,7 +3531,7 @@ const NC=(()=>{
  let p=person;
  return '<div class="nuRow">'+btn('back','‹ Taleplere dön')+'<b>'+e(p.ad)+' · '+e(p.salon)+'</b>'+(p.rev?btn('withdraw','Planı kaldır'):'')+btn('preview','Mobil kartı gör')+'</div>'+
  '<div class="nuWarn">'+e(p.hedef||'Hedef girilmemiş')+' • '+e(p.note||'Üye notu yok')+'<br>İçerik, alerjen ve çapraz temas için tüm haftayı incele. Anahtar kelime kontrolü eksik kalabilir.</div>'+
- autoBox()+'<div class="nuGrid"><aside class="nu nuSide"><section class="nuBox nuHero"><b>Enerji ve makrolar</b><div id="ncSummary">'+summary()+'</div></section>'+
+ '<div class="nuGrid"><aside class="nu nuSide"><section class="nuBox nuHero"><b>Enerji ve makrolar</b><div id="ncSummary">'+summary()+'</div></section>'+
  '<section class="nuBox"><div class="nuThree">'+field('Yaş','yas',form.yas)+field('Boy (cm)','boy',form.boy)+field('Kilo (kg)','kilo',form.kilo)+'</div><label>Formül grubu'+sel('sex',[['','Seç'],['K','Kadın'],['E','Erkek']],form.sex)+'</label><label>Aktivite çarpanı'+sel('factor',[['','Seç'],['1.2','1,20 · Düşük'],['1.375','1,375 · Hafif'],['1.55','1,55 · Orta'],['1.725','1,725 · Yüksek']],form.factor)+'</label>'+field('Uzmanın enerji hedefi (kcal)','target',form.target)+btn('adjust','Haftayı hedefe yaklaştır')+'<small>Mifflin–St Jeor tahmini × seçilen çarpan. Alanlar hesaplama içindir. Üyenin profili değişmez.</small></section>'+
  '<section class="nuBox"><label>Üyeye not<textarea data-nfield="note" maxlength="550">'+e(form.note)+'</textarea></label><br>'+btn('saveTemplate','Şablon olarak kaydet')+
  (p.uid?'<label class="nuFlex"><input type="checkbox" id="ncOk" '+(approved?'checked':'')+'>Yetişkin için tüm haftayı, hedefi ve alerjenleri kontrol ettim.</label>'+btn('publish',busy?'Kaydediliyor…':demo?'Demoda üyeye gönder':'Üyeye gönder','','primary'):'')+'</section></aside>'+
