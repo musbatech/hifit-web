@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797568905,NATIVE_L=4;
+var BUNDLED_V=1797570427,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -985,6 +985,8 @@ function tl(n){return Number(n).toLocaleString('tr-TR')+' ₺'}
 var MON=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'],WD=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 function pd(b){var p=String(b).slice(0,10).split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function todayS(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+/* Su, kalori ve yemek günü sabah 03:00'te başlar: gece 03:00'ten önce yazılanlar önceki güne sayılır */
+function vDay(){var d=new Date(Date.now()-3*36e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 function fdate(b){if(!b)return '—';var d=pd(b);return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()}
 function sdate(b){var d=pd(b);return d.getDate()+' '+MON[d.getMonth()]}
 function ldate(b){var d=pd(b);return WD[d.getDay()]+' '+d.getDate()+' '+MON[d.getMonth()]}
@@ -1342,7 +1344,7 @@ function vtMacro(n,v,goal,col){
  return '<div style="--tint:'+col+'"><div class="vtRing"><svg viewBox="0 0 88 88" aria-hidden="true"><circle cx="44" cy="44" r="37" stroke="currentColor" opacity=".17" stroke-width="6" fill="none"/>'+(pc?'<circle cx="44" cy="44" r="37" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" transform="rotate(-90 44 44)" stroke-dasharray="'+(pc*2.32478)+' 240"/>':'')+'</svg><strong>'+vtNumber(val)+' g</strong></div><b>'+n+'</b><small>'+vtNumber(Math.abs(diff))+(diff>=0?' g kaldı':' g fazla')+'</small></div>'
 }
 function vtToday(){
- var t=todayS(),l=logOf(t),g=goals(),burn=burned(t),net=l.kalori-burn,mt=mtargets(t),mc=macros(t),left=mt.b-l.kalori;
+ var t=vDay(),l=logOf(t),g=goals(),burn=burned(t),net=l.kalori-burn,mt=mtargets(t),mc=macros(t),left=mt.b-l.kalori;
  var h='<div class="vitals"><section class="vtBox vtBlue"><div class="vtTop"><div><h2>'+ic('drop')+'Su tüketimi</h2><div class="vtBig">'+vtNumber(l.su_ml)+'</div><div class="vtTarget">/ '+vtNumber(g.su)+' ml</div><p>'+(g.su>l.su_ml?vtNumber(g.su-l.su_ml)+' ml kaldı':'Hedefe ulaştın ✓')+'</p></div>'+vtDial('water',l.su_ml,g.su)+'</div><div class="vtActions">'+[200,330,500,-200].map(function(n){return '<button data-a="water" data-n="'+n+'" aria-label="'+Math.abs(n)+' mililitre su '+(n>0?'ekle':'çıkar')+'">'+(n>0?'+':'−')+Math.abs(n)+'</button>'}).join('')+'</div></section>';
  h+='<section class="vtBox vtEnergy"><div class="vtTop"><div><h2><svg class="ic" viewBox="0 0 24 24"><path d="M12 22C3 22 2 12 8 8L9 13Q15 9 12 2C24 12 21 22 12 22Z"/></svg>Kalori dengesi</h2><div class="vtBig">'+vtNumber(Math.abs(left))+' <em>kcal</em> <small>'+(left>=0?'kaldı':'fazla')+'</small></div><p>Hedef '+vtNumber(g.kal)+' kcal</p></div>'+vtDial('fire',l.kalori,mt.b)+'</div><div class="vtStats">'+[['Alınan',l.kalori],['Yakılan',burn],['Net',net]].map(function(a){return '<div>'+a[0]+'<b>'+vtNumber(a[1])+'</b></div>'}).join('')+'</div>';
  if(STP())h+=stpGet()?'<p>'+vtNumber(adimOf(t))+' adım · '+stepKcal(adimOf(t))+' kcal yakılana dahil</p>':'<button class="lnk2" data-a="stepson">Adım sayacını aç</button>';
@@ -1391,7 +1393,7 @@ function mxView(){
 
 // Ana sayfa, günlük beslenme ve antrenörler
 function dailyPanel(){
- const t=todayS(),g=goals(),l=logOf(t),m=macros(t),a=mtargets(t),left=a.b-l.kalori,water=l.su_ml;
+ const t=vDay(),g=goals(),l=logOf(t),m=macros(t),a=mtargets(t),left=a.b-l.kalori,water=l.su_ml;
  const liters=n=>fm(n/1000)+' L',kcal=n=>vtNumber(n)+' kcal';
  const dial=(isWater,title,value,goal,action)=>'<section class="vtBox dailyMeter '+(isWater?'vtBlue':'dailyHeat')+'"><button data-go="track"><b>'+title+ic('chev')+'</b>'+vtDial(isWater?'water':'fire',isWater?water:l.kalori,isWater?g.su:a.b)+'<strong>'+value+'</strong><small>'+goal+'</small></button>'+action+'</section>';
  let h='<div class="daily vitals"><section class="vtBox vtBlue"><details class="vtInfo"><summary>Bugünkü beslenme planın <span aria-label="Hesaplama bilgisi">i</span></summary><p>Günlük hedef '+kcal(g.kal)+'. Yakılan '+kcal(burned(t))+' bütçene eklenir. Protein hedefi kilona, yağ ve karbonhidrat hedefleri kalan bütçeye göre hesaplanır.</p></details>'+
@@ -1845,7 +1847,7 @@ function foodCalc(f,g){var k=f[1]*g/100;return {kcal:Math.round(k),p:f[2]*g/100,
 
 function mtargets(g){var b=goals().kal+burned(g),w=wkg(),p=Math.min(1.8*w,.4*b/4),y=.25*b/9,k=Math.max(0,(b-4*p-9*y)/4);return {b:b,p:Math.round(p),k:Math.round(k),y:Math.round(y)}}
 function vFood(){
- var t=todayS(),h='';
+ var t=vDay(),h='';
  if(state.fai)return vAI();
  if(state.fcust){
   var cu=state.fcu=state.fcu||{};
@@ -1905,7 +1907,7 @@ async function aiRun(){
  a.busy=false;render();
 }
 function vSport(){
- var t=todayS(),st=state.sp=state.sp||{i:0,d:''},w=wkg(),h='<div class="card"><b style="font-weight:600">Spor ekle</b><p class="hint" style="margin:4px 0 10px">Yakılan kalori kilona ('+fm(+w.toFixed(0))+' kg) ve süreye göre hesaplanır.</p>'+
+ var t=vDay(),st=state.sp=state.sp||{i:0,d:''},w=wkg(),h='<div class="card"><b style="font-weight:600">Spor ekle</b><p class="hint" style="margin:4px 0 10px">Yakılan kalori kilona ('+fm(+w.toFixed(0))+' kg) ve süreye göre hesaplanır.</p>'+
   '<label class="cf"><small>Aktivite</small><select id="sa">'+ACTS.map(function(a,i){return '<option value="'+i+'"'+(i===st.i?' selected':'')+'>'+a[0]+'</option>'}).join('')+'</select></label>'+
   '<label class="cf"><small>Süre (dakika)</small><input id="sd" inputmode="numeric" value="'+esc(st.d)+'" placeholder="30"></label>'+
   '<div class="resg"><div><small>Yakılan</small><b id="sk">'+sportKcal(st)+'</b><i>kcal</i></div><div><small>Bugün toplam</small><b>'+burned(t)+'</b><i>kcal</i></div></div><button class="btn" data-a="addsport">Ekle</button></div>';
@@ -1950,7 +1952,7 @@ function vTrack(){
  return h;
 }
 function addLog(f,d,pre){
- var t=todayS(),l=logOf(t),row={member_id:state.me.id,gun:t,su_ml:l.su_ml||0,kalori:l.kalori||0};
+ var t=vDay(),l=logOf(t),row={member_id:state.me.id,gun:t,su_ml:l.su_ml||0,kalori:l.kalori||0};
  row[f]=Math.max(0,Math.min(f==='su_ml'?10000:20000,(row[f]||0)+d));
  var ex=D.logs.filter(function(x){return x.gun===t})[0];if(ex)Object.assign(ex,row);else D.logs.push(row);
  if(f==='su_ml'&&d>0)lastSuSet(Date.now());
@@ -1962,7 +1964,7 @@ var schedSig='';
 function LN(){var C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications}
 async function schedRem(force){
  var n=LN();if(!n||!state.me)return;
- var r=remGet(),g=goals(),l=logOf(todayS()),ls=lastSu(),sig=[todayS(),r.su,r.kal,r.ders,r.paket,r.hafta,g.su,g.kal,l.su_ml>=g.su,l.kalori,ls,(D.profile&&D.profile.bitis)||'',D.lessons.filter(function(x){return x.mine}).map(function(x){return x.tarih+x.saat}).join(',')].join('|');
+ var r=remGet(),g=goals(),l=logOf(vDay()),ls=lastSu(),sig=[vDay(),r.su,r.kal,r.ders,r.paket,r.hafta,g.su,g.kal,l.su_ml>=g.su,l.kalori,ls,(D.profile&&D.profile.bitis)||'',D.lessons.filter(function(x){return x.mine}).map(function(x){return x.tarih+x.saat}).join(',')].join('|');
  if(!force&&sig===schedSig)return;
  try{
   var pm=await n.checkPermissions();
@@ -2178,7 +2180,7 @@ function vCheckin(){
  if(last.length)h+='<div class="sec"><h3>Son girişler</h3></div><div class="card">'+last.map(function(x){return '<div class="hrow"><span>'+ldate(x.gun)+'</span><span>'+new Date(x.saat).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'</span></div>'}).join('')+'</div>';
  return h;
 }
-function eatGet(){try{return JSON.parse(localStorage.getItem('hifit_eat_'+todayS()))||[]}catch(e){return []}}
+function eatGet(){try{return JSON.parse(localStorage.getItem('hifit_eat_'+vDay()))||[]}catch(e){return []}}
 function vMeals(){
  if(!D.meals.length)return emptyV('card','Beslenme listen henüz hazır değil','Antrenörün liste hazırlayınca burada görünür. İstersen şimdi talep edebilirsin.')+'<div style="padding:0 8px">'+reqBtn('beslenme')+'</div>';
  var tot=D.meals.reduce(function(s2,m){return s2+(+m.kal||0)},0),eat=eatGet();
@@ -2280,14 +2282,14 @@ document.addEventListener('click',function(e){
  else if(a==='aigal'){var ig1=$('#aig');if(ig1)ig1.click()}
  else if(a==='aiclr'){var a1=aiS();a1.img='';a1.prev='';render()}
  else if(a==='aigo'){aiRun()}
- else if(a==='aiadd'){var a2=aiS(),sel=(a2.items||[]).filter(function(i){return i.on&&i.kcal>=0&&i.gram>0});if(!sel.length){toast('Eklenecek yemek seç');return}var tk=sel.reduce(function(t,i){return t+i.kcal},0),td2=todayS();state.fai=false;state.ai=null;addLog('kalori',tk,async function(){var r=await sb.from('food_logs').insert(sel.map(function(i){return {member_id:state.me.id,gun:td2,ad:i.ad,gram:i.gram,kcal:i.kcal,p:+i.p.toFixed(1),k:+i.k.toFixed(1),y:+i.y.toFixed(1)}})).select();if(r.error)throw r.error});toast(tk+' kcal eklendi')}
+ else if(a==='aiadd'){var a2=aiS(),sel=(a2.items||[]).filter(function(i){return i.on&&i.kcal>=0&&i.gram>0});if(!sel.length){toast('Eklenecek yemek seç');return}var tk=sel.reduce(function(t,i){return t+i.kcal},0),td2=vDay();state.fai=false;state.ai=null;addLog('kalori',tk,async function(){var r=await sb.from('food_logs').insert(sel.map(function(i){return {member_id:state.me.id,gun:td2,ad:i.ad,gram:i.gram,kcal:i.kcal,p:+i.p.toFixed(1),k:+i.k.toFixed(1),y:+i.y.toFixed(1)}})).select();if(r.error)throw r.error});toast(tk+' kcal eklendi')}
  else if(a==='fback'){state.fsel=null;render()}
  else if(a==='fscan'){openScan('Barkod tara',async function(code){toast('Ürün aranıyor…');var f=await offLookup(code);if(!f){toast('Ürün bulunamadı. Yemeği listeden seç');return}FOODS.push(f);fStart(FOODS.length-1);render()})}
  else if(a==='fport'){state.fg=state.fu==='a'?'1':String(FOODS[state.fsel][5]);render()}
  else if(a==='funit'){var fo=FOODS[state.fsel],nu=el.dataset.u;if(nu!==state.fu){var gm=fGram(fo);state.fu=nu;state.fg=nu==='a'?String(Math.round(gm/fo[5]*2)/2||1):String(Math.round(gm));render()}}
- else if(a==='faddf'){var ff=FOODS[state.fsel];state.fg=$('#fg').value;var gg=fGram(ff);if(!(gg>0&&gg<=5000)){toast(state.fu==='a'?'Adet değerini kontrol et':'Gram değerini kontrol et');return}var cc2=foodCalc(ff,gg);state.fsel=null;state.fq='';addLog('kalori',cc2.kcal,async function(){var r=await sb.from('food_logs').insert({member_id:state.me.id,gun:todayS(),ad:ff[0],gram:gg,kcal:cc2.kcal,p:+cc2.p.toFixed(1),k:+cc2.k.toFixed(1),y:+cc2.y.toFixed(1)}).select();if(r.error)throw r.error});toast(cc2.kcal+' kcal eklendi')}
+ else if(a==='faddf'){var ff=FOODS[state.fsel];state.fg=$('#fg').value;var gg=fGram(ff);if(!(gg>0&&gg<=5000)){toast(state.fu==='a'?'Adet değerini kontrol et':'Gram değerini kontrol et');return}var cc2=foodCalc(ff,gg);state.fsel=null;state.fq='';addLog('kalori',cc2.kcal,async function(){var r=await sb.from('food_logs').insert({member_id:state.me.id,gun:vDay(),ad:ff[0],gram:gg,kcal:cc2.kcal,p:+cc2.p.toFixed(1),k:+cc2.k.toFixed(1),y:+cc2.y.toFixed(1)}).select();if(r.error)throw r.error});toast(cc2.kcal+' kcal eklendi')}
  else if(a==='fdel'){var fx=D.fl.filter(function(x){return String(x.id)===String(id)})[0];if(fx)addLog('kalori',-fx.kcal,async function(){var r=await sb.from('food_logs').delete().eq('id',id);if(r.error)throw r.error})}
- else if(a==='addsport'){var sx=state.sp||{i:0,d:''},sd=num($('#sd').value),sa=+$('#sa').value;if(!(sd>0&&sd<=1440)){toast('Süreyi dakika olarak gir');return}state.sp={i:sa,d:''};act(async function(){var r=await sb.from('activity_logs').insert({member_id:state.me.id,gun:todayS(),tur:ACTS[sa][0],dakika:Math.round(sd),kcal:Math.round(ACTS[sa][1]*wkg()*sd/60)}).select();if(r.error)throw r.error},'Spor eklendi')}
+ else if(a==='addsport'){var sx=state.sp||{i:0,d:''},sd=num($('#sd').value),sa=+$('#sa').value;if(!(sd>0&&sd<=1440)){toast('Süreyi dakika olarak gir');return}state.sp={i:sa,d:''};act(async function(){var r=await sb.from('activity_logs').insert({member_id:state.me.id,gun:vDay(),tur:ACTS[sa][0],dakika:Math.round(sd),kcal:Math.round(ACTS[sa][1]*wkg()*sd/60)}).select();if(r.error)throw r.error},'Spor eklendi')}
  else if(a==='sdel'){act(async function(){var r=await sb.from('activity_logs').delete().eq('id',id);if(r.error)throw r.error},'Silindi')}
  else if(a==='wopen'){state.wf=state.wf||{};var ok=el.dataset.k;state.wf.o=(state.wf.o===undefined?(state.wf.e?'':'e'):state.wf.o)===ok?'':ok;render()}
  else if(a==='wsel'){var wn=el.dataset.n,l1=lastOf(wn);state.wf=state.wf||{};state.wf.e=wn;if(l1){state.wf.k=String(+l1.kg);state.wf.r=String(l1.tekrar)}else if(!state.wf.r){state.wf.r='10'}state.wf.o=state.wf.k?'':'k';render()}
@@ -2299,7 +2301,7 @@ document.addEventListener('click',function(e){
  else if(a==='wx'){state.wx=el.dataset.k;render()}
  else if(a==='docheckin'){var cc=($('#cc').value||'').trim();if(!/^\d{6}$/.test(cc)){toast('6 haneli kodu gir');return}doCheckin(cc)}
  else if(a==='scanck'){openScan('Giriş QR kodu',function(txt){var m=/^HIFIT:(\d{6})$/.exec(txt);if(!m){toast('Bu bir HiFİT giriş kodu değil');return}doCheckin(m[1])})}
- else if(a==='eat'){var ix=+el.dataset.i,ea=eatGet();if(ea.indexOf(ix)<0){ea.push(ix);try{localStorage.setItem('hifit_eat_'+todayS(),JSON.stringify(ea))}catch(e){}addLog('kalori',+D.meals[ix].kal||0)}}
+ else if(a==='eat'){var ix=+el.dataset.i,ea=eatGet();if(ea.indexOf(ix)<0){ea.push(ix);try{localStorage.setItem('hifit_eat_'+vDay(),JSON.stringify(ea))}catch(e){}addLog('kalori',+D.meals[ix].kal||0)}}
  else if(a==='reload'){location.reload()}
  else if(a==='water')addLog('su_ml',+el.dataset.n)
  else if(a==='kcal'||a==='kcals'){var kv=parseInt($('#kc').value,10);if(!kv||kv<=0){toast('Kalori değeri gir');return}addLog('kalori',a==='kcal'?kv:-kv)}
