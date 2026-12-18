@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797570427,NATIVE_L=4;
+var BUNDLED_V=1797571485,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -467,6 +467,19 @@ body,#splash{background:#02070e}
 }
 @keyframes vtDrift{to{transform:translateX(88px)}}@keyframes vtFire{to{transform:scale(.96,1.04)}}
 @media(max-width:355px){.vtBox{padding:11px 9px}.vtActions{gap:5px}.vtActions button{font-size:13px}.vtTop h2{gap:4px;font-size:15px}.vtMacros small{font-size:11px}.vtBig small{font-size:12px}}
+
+.vtFlame{animation:none}
+.vtF1{transform-box:fill-box;transform-origin:50% 100%;animation:vtSway 1.3s ease-in-out infinite alternate}
+.vtF2{transform-box:fill-box;transform-origin:50% 100%;animation:vtSway2 .9s ease-in-out infinite alternate}
+.vtF3{transform-box:fill-box;transform-origin:50% 100%;animation:vtSway3 .65s ease-in-out infinite alternate}
+.vtGlow{transform-box:fill-box;transform-origin:50% 50%;animation:vtGlow 1.6s ease-in-out infinite alternate}
+.vtSp{opacity:0;animation:vtRise 2.2s ease-out infinite}.vtSp.s2{animation-delay:.7s;animation-duration:2.6s}.vtSp.s3{animation-delay:1.3s;animation-duration:1.9s}
+@keyframes vtSway{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.95,1.07) skewX(-3deg)}100%{transform:scale(1.04,.97) skewX(3deg)}}
+@keyframes vtSway2{0%{transform:scale(1,1) skewX(2deg)}100%{transform:scale(.92,1.1) skewX(-4deg)}}
+@keyframes vtSway3{0%{transform:scale(1,.96)}100%{transform:scale(.88,1.14) translateY(-1px)}}
+@keyframes vtGlow{from{opacity:.65;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+@keyframes vtRise{0%{opacity:0;transform:translateY(8px)}20%{opacity:.95}100%{opacity:0;transform:translateY(-22px)}}
+@media(prefers-reduced-motion:reduce){.vtF1,.vtF2,.vtF3,.vtGlow,.vtSp{animation:none}}
 
 .mx{display:grid;gap:12px;font-variant-numeric:tabular-nums}
 .mxTabs,.mxCard,.mxLink{background:linear-gradient(120deg,#0d2736,#061420);border:1px solid #295062;border-radius:20px;color:#f2fbff;box-shadow:inset 0 1px #c4ffff10}
@@ -1334,7 +1347,7 @@ function vtDial(kind,amount,limit){
   s+='</g>'
  }
  var base='<svg class="vtDial '+q+'" viewBox="0 0 128 128" role="img" aria-label="'+(water?'Su hedefi':'Günlük kalori bütçesi')+' %'+p+'"><g transform="rotate(-90 64 64)">'+s+'</g>';
- if(!water)return base+'<defs><radialGradient id="hot"><stop stop-color="#ff7312" stop-opacity=".5"/><stop offset="1" stop-color="#ff7412" stop-opacity=".02"/></radialGradient><linearGradient id="spark" x2="0" y2="1"><stop stop-color="#ffb427"/><stop offset=".55" stop-color="#ff5c17"/><stop offset="1" stop-color="#ffcc41"/></linearGradient></defs><circle cx="64" cy="64" r="51" fill="url(#hot)"/><g class="vtFlame"><path d="M62 106C30 100 30 72 44 53Q43 72 50 72C47 48 76 43 65 20Q87 35 77 62Q88 55 87 42C109 79 89 103 62 106" fill="url(#spark)" stroke="#ffb445"/><path d="M64 105C42 100 43 79 62 61Q69 51 68 42C87 74 62 74 78 86Q84 81 86 70Q91 99 64 105" fill="#ffe06a"/><path d="M64 104Q47 94 67 75Q67 85 73 88Q77 98 64 104" fill="#fffad7"/></g></svg>';
+ if(!water)return base+'<defs><radialGradient id="hot"><stop stop-color="#ff7312" stop-opacity=".5"/><stop offset="1" stop-color="#ff7412" stop-opacity=".02"/></radialGradient><linearGradient id="spark" x2="0" y2="1"><stop stop-color="#ffb427"/><stop offset=".55" stop-color="#ff5c17"/><stop offset="1" stop-color="#ffcc41"/></linearGradient></defs><circle class="vtGlow" cx="64" cy="64" r="51" fill="url(#hot)"/><g class="vtFlame"><path class="vtF1" d="M62 106C30 100 30 72 44 53Q43 72 50 72C47 48 76 43 65 20Q87 35 77 62Q88 55 87 42C109 79 89 103 62 106" fill="url(#spark)" stroke="#ffb445"/><path class="vtF2" d="M64 105C42 100 43 79 62 61Q69 51 68 42C87 74 62 74 78 86Q84 81 86 70Q91 99 64 105" fill="#ffe06a"/><path class="vtF3" d="M64 104Q47 94 67 75Q67 85 73 88Q77 98 64 104" fill="#fffad7"/></g><circle class="vtSp s1" cx="52" cy="40" r="2.4" fill="#ffd25a"/><circle class="vtSp s2" cx="78" cy="46" r="2" fill="#ffb445"/><circle class="vtSp s3" cx="66" cy="34" r="1.6" fill="#fff2b0"/></svg>';
  var bubbles='';
  for(var j=0;j<19;j++)bubbles+='<circle cx="'+(23+j*37%83)+'" cy="'+(23+j*61%85)+'" r="'+(.5+j%4*.55)+'" fill="#b6fff8" fill-opacity=".14" stroke="#cefffe" stroke-opacity=".53" stroke-width=".65"/>';
  return base+'<defs><clipPath id="wet"><circle cx="64" cy="64" r="48"/></clipPath><linearGradient id="waterBody" x2=".1" y2="1"><stop stop-color="#00e5ee"/><stop offset=".5" stop-color="#00657d"/><stop offset="1" stop-color="#20ffe2"/></linearGradient><radialGradient id="glass"><stop offset=".58" stop-color="#001f2e" stop-opacity=".1"/><stop offset=".88" stop-color="#37dbfe" stop-opacity=".12"/><stop offset=".98" stop-color="#adfffa" stop-opacity=".63"/><stop offset="1" stop-color="#10ede2" stop-opacity=".6"/></radialGradient></defs><circle cx="64" cy="64" r="48" fill="#031b2b"/><g clip-path="url(#wet)">'+(p?'<g transform="translate(0 '+(p===100?8:y)+')"><g class="vtWave"><path d="M-88 0 q22 -10 44 0 t44 0 t44 0 t44 0 t44 0 t44 0 v120 H-88Z" fill="url(#waterBody)" stroke="#aaffff" stroke-width="1.5"/><path d="M-88 1 q22 11 44 0 t44 0 t44 0 t44 0 t44 0 t44 0" stroke="#71fff6" fill="none"/></g></g><svg y="'+(p===100?15:y+4)+'" height="100">'+bubbles+'</svg>':'')+'<circle cx="64" cy="64" r="48" fill="url(#glass)"/><path d="M28 43Q39 24 59 22M79 103Q95 99 103 82" stroke="#edffff" opacity=".8" stroke-width="2.5" stroke-linecap="round" fill="none"/></g><text x="64" y="71" text-anchor="middle" fill="white" font-size="20" font-weight="800" style="filter:drop-shadow(0 1px 3px #00121e)">%'+p+'</text></svg>'
