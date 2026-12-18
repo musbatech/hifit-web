@@ -20,7 +20,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #splash{position:fixed;inset:0;z-index:99999;background:#030711;overflow:hidden}
 </style>
 <script>
-var BUNDLED_V=1797580239,NATIVE_L=4;
+var BUNDLED_V=1797581036,NATIVE_L=4;
 (function(){try{
  var o=JSON.parse(localStorage.getItem('hifit_ota')||'null');
  if(o&&o.h&&o.v>BUNDLED_V&&(o.n||1)<=NATIVE_L&&!window.__OTA){window.__OTA=o.v;window.__OTAH=o.h}
@@ -424,6 +424,8 @@ body,#splash{background:#02070e}
 #app .gl,#app .lgi img{object-fit:contain;background:var(--surface)}
 
 .menu .row img.mic{width:40px;height:40px;border-radius:11px;flex:none;object-fit:cover}.menu button.row{gap:14px}
+
+.gl.gm{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font-weight:800;color:var(--accent);background:rgba(255,255,255,.06);border:1.5px solid var(--accent);flex:none}
 
 .vitals{font-variant-numeric:tabular-nums;--aqua:#46ffeb;--vs:#bdd9e6;--frame:#275063}
 .vtBox{padding:13px 14px;margin:0 0 12px;border-radius:21px;border:1px solid var(--frame);background:radial-gradient(ellipse at 90% 0%,#12667726,transparent 60%),linear-gradient(125deg,#0a2533,#051420 70%);box-shadow:inset 0 1px #84faff4f,inset 0 -1px #00ede936,0 4px 16px #0002}
@@ -1067,7 +1069,7 @@ function applyBrand(b){
  var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',b.bg);
 }
 function clearBrand(){state.brand=null;var el=document.getElementById('brandcss');if(el)el.textContent='';try{localStorage.removeItem(GYMK)}catch(e){}}
-function brandLogo(sz){var b=state.brand;return b&&b.logo?'<img class="gl" src="'+esc(b.logo)+'" alt="" width="'+sz+'" height="'+sz+'">':''}
+function brandLogo(sz){var b=state.brand;if(b&&b.logo)return '<img class="gl" src="'+esc(b.logo)+'" alt="" width="'+sz+'" height="'+sz+'">';if(b&&b.ad)return '<span class="gl gm" aria-hidden="true" style="width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.5)+'px">'+esc(String(b.ad).trim().charAt(0).toLocaleUpperCase('tr-TR'))+'</span>';return ''}
 function brandName(){return (state.brand&&state.brand.ad)||'HiFİT'}
 async function gymList(){if(state.gl)return state.gl;try{var r=await sb.rpc('gym_list');state.gl=(r.data||[])}catch(e){state.gl=[]}return state.gl}
 async function gymLookup(code){var k=normCode(code);if(k.length<4)return null;var r=await sb.rpc('gym_by_code',{p_code:k});if(r.error||!r.data||!r.data.length)return null;var g=r.data[0];return {kod:k,ad:g.ad,logo:g.logo||'',renk:g.renk,renk2:g.renk2,bg:g.bg,yuzey:g.yuzey}}
@@ -2100,15 +2102,15 @@ async function schedRem(force){
   for(var d=0;d<7;d++){
    var day=new Date();day.setDate(day.getDate()+d);
    var at=function(h,m){return new Date(day.getFullYear(),day.getMonth(),day.getDate(),h,m).getTime()};
-   if(r.su&&!(d===0&&l.su_ml>=g.su))[10,12,14,16,18,20].forEach(function(h,i){var t=at(h,0);if(t<=now+60000)return;if(d===0&&t<ls+110*60000)return;list.push({id:id++,title:'HiFİT · Su',body:SUT[(i+d)%4]+' ('+g.su+' ml hedefin var)',schedule:{at:new Date(t),allowWhileIdle:true}})});
+   if(r.su&&!(d===0&&l.su_ml>=g.su))[10,12,14,16,18,20].forEach(function(h,i){var t=at(h,0);if(t<=now+60000)return;if(d===0&&t<ls+110*60000)return;list.push({id:id++,title:brandName()+' · Su',body:SUT[(i+d)%4]+' ('+g.su+' ml hedefin var)',schedule:{at:new Date(t),allowWhileIdle:true}})});
    if(r.kal){
-    if(!(d===0&&l.kalori>0)){var t1=at(13,30);if(t1>now+60000)list.push({id:id++,title:'HiFİT · Kalori',body:'Öğünlerini kaydetmeyi unutma',schedule:{at:new Date(t1),allowWhileIdle:true}})}
-    if(!(d===0&&l.kalori>=g.kal*0.7)){var t2=at(20,30);if(t2>now+60000)list.push({id:id++,title:'HiFİT · Kalori',body:'Bugünkü kalorini girmedin. Günü kapatmadan kaydet',schedule:{at:new Date(t2),allowWhileIdle:true}})}
+    if(!(d===0&&l.kalori>0)){var t1=at(13,30);if(t1>now+60000)list.push({id:id++,title:brandName()+' · Kalori',body:'Öğünlerini kaydetmeyi unutma',schedule:{at:new Date(t1),allowWhileIdle:true}})}
+    if(!(d===0&&l.kalori>=g.kal*0.7)){var t2=at(20,30);if(t2>now+60000)list.push({id:id++,title:brandName()+' · Kalori',body:'Bugünkü kalorini girmedin. Günü kapatmadan kaydet',schedule:{at:new Date(t2),allowWhileIdle:true}})}
    }
   }
-  if(r.ders){var lid=500;D.lessons.filter(function(x){return x.mine&&x.tarih>=todayS()}).slice(0,20).forEach(function(x){var m=String(x.saat).match(/(\d{1,2})[:.](\d{2})/);if(!m)return;var d0=pd(x.tarih),t=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),+m[1],+m[2]).getTime()-3600000;if(t>now+60000)list.push({id:lid++,title:'HiFİT · Ders',body:'Dersin 1 saat sonra, '+x.saat+(x.ant?' · '+x.ant:''),schedule:{at:new Date(t),allowWhileIdle:true}})})}
-  if(r.paket&&D.profile&&D.profile.bitis){var b0=pd(D.profile.bitis),pid=900;[[7,'Paketin 7 gün sonra bitiyor. Yenilemek için antrenörüne yaz'],[1,'Paketin yarın bitiyor']].forEach(function(z){var t=new Date(b0.getFullYear(),b0.getMonth(),b0.getDate()-z[0],10,0).getTime();if(t>now+60000)list.push({id:pid++,title:'HiFİT · Paket',body:z[1],schedule:{at:new Date(t),allowWhileIdle:true}})})}
-  if(r.hafta){var wid=700,cnt=0;for(var d3=0;d3<28&&cnt<4;d3++){var wd2=new Date();wd2.setDate(wd2.getDate()+d3);if(wd2.getDay()!==0)continue;var t3=new Date(wd2.getFullYear(),wd2.getMonth(),wd2.getDate(),20,0).getTime();if(t3>now+60000){list.push({id:wid++,title:'HiFİT · Haftalık özet',body:'Bu haftanın özeti hazır. Antrenman, kalori ve puanlarına bak',schedule:{at:new Date(t3),allowWhileIdle:true}});cnt++}}}
+  if(r.ders){var lid=500;D.lessons.filter(function(x){return x.mine&&x.tarih>=todayS()}).slice(0,20).forEach(function(x){var m=String(x.saat).match(/(\d{1,2})[:.](\d{2})/);if(!m)return;var d0=pd(x.tarih),t=new Date(d0.getFullYear(),d0.getMonth(),d0.getDate(),+m[1],+m[2]).getTime()-3600000;if(t>now+60000)list.push({id:lid++,title:brandName()+' · Ders',body:'Dersin 1 saat sonra, '+x.saat+(x.ant?' · '+x.ant:''),schedule:{at:new Date(t),allowWhileIdle:true}})})}
+  if(r.paket&&D.profile&&D.profile.bitis){var b0=pd(D.profile.bitis),pid=900;[[7,'Paketin 7 gün sonra bitiyor. Yenilemek için antrenörüne yaz'],[1,'Paketin yarın bitiyor']].forEach(function(z){var t=new Date(b0.getFullYear(),b0.getMonth(),b0.getDate()-z[0],10,0).getTime();if(t>now+60000)list.push({id:pid++,title:brandName()+' · Paket',body:z[1],schedule:{at:new Date(t),allowWhileIdle:true}})})}
+  if(r.hafta){var wid=700,cnt=0;for(var d3=0;d3<28&&cnt<4;d3++){var wd2=new Date();wd2.setDate(wd2.getDate()+d3);if(wd2.getDay()!==0)continue;var t3=new Date(wd2.getFullYear(),wd2.getMonth(),wd2.getDate(),20,0).getTime();if(t3>now+60000){list.push({id:wid++,title:brandName()+' · Haftalık özet',body:'Bu haftanın özeti hazır. Antrenman, kalori ve puanlarına bak',schedule:{at:new Date(t3),allowWhileIdle:true}});cnt++}}}
   if(list.length)await n.schedule({notifications:list});
   schedSig=sig;
  }catch(e){console.error('bildirim',e)}
