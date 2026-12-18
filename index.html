@@ -3775,7 +3775,7 @@ function rowsM(){
  return v.map(function(m){return '<tr class="click" data-a="open" data-id="'+m.id+'"><td><div style="display:flex;align-items:center;gap:10px">'+av(m.ad,m.img,'width:30px;height:30px;font-size:12px')+'<b>'+esc(m.ad)+'</b>'+(m.ca&&(pd(todayS())-pd(m.ca))/864e5<=7?'<span class="pill">Yeni</span>':'')+'</div></td><td>'+esc(m.paket||'—')+'</td><td>'+(m.bs?fdate(m.bs):'—')+'</td><td>'+fdate(m.bitis)+'</td><td>'+esc(m.ant||'—')+'</td><td>'+pill(m)+'</td></tr>'}).join('');
 }
 function sUyeler(){
- return '<div class="tools"><input class="in" id="q" placeholder="Üye, TC, e-posta ya da paket ara" value="'+esc(S.q)+'" style="flex:1;min-width:200px"><select class="in" data-c="pf"><option value="">Tüm durumlar</option>'+['Aktif','Bitiyor','Pasif','Yeni','Dondurulmuş'].map(function(x){return '<option'+(S.pf===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select><select class="in" data-c="ms" aria-label="Sırala">'+[['yeni','Yeni üyeler önce'],['bitis','Bitişi yakın önce'],['ad','Ada göre']].map(function(x){return '<option value="'+x[0]+'"'+((S.ms||'yeni')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button class="g" data-a="csvm">Excel’e aktar</button><button class="b" data-a="addm">+ Yeni üye oluştur</button></div>'+
+ return '<div class="tools"><input class="in" id="q" placeholder="Üye, TC, e-posta ya da paket ara" value="'+esc(S.q)+'" style="flex:1;min-width:200px"><select class="in" data-c="pf"><option value="">Tüm durumlar</option>'+['Aktif','Bitiyor','Pasif','Yeni','Dondurulmuş'].map(function(x){return '<option'+(S.pf===x?' selected':'')+'>'+x+'</option>'}).join('')+'</select><select class="in" data-c="ms" aria-label="Sırala">'+[['yeni','Yeni üyeler önce'],['bitis','Bitişi yakın önce'],['ad','Ada göre']].map(function(x){return '<option value="'+x[0]+'"'+((S.ms||'yeni')===x[0]?' selected':'')+'>'+x[1]+'</option>'}).join('')+'</select><button class="g" data-a="csvm">Excel’e aktar</button><button class="g" data-a="impm">Üye aktar</button><button class="b" data-a="addm">+ Yeni üye oluştur</button></div>'+
  '<div class="tw"><table><thead><tr><th>Ad soyad</th><th>Paket</th><th>Başlangıç</th><th>Bitiş</th><th>Antrenör</th><th>Durum</th></tr></thead><tbody id="mt">'+rowsM()+'</tbody></table></div>';
 }
 function mpick(key){var v=vis();if(!v.some(function(m){return m.id===S[key]}))S[key]=v.length?v[0].id:'';return sel(v.map(function(m){return [m.id,m.ad]}),S[key],'data-c="'+key+'" style="min-width:220px" aria-label="Üye"')}
@@ -4220,7 +4220,92 @@ function drawer(){
  (adm?'<form data-f="renew" data-id="'+m.id+'" class="card" style="padding:14px;margin-bottom:14px"><h3>Üyeliği yenile</h3><p class="hint" style="margin:0 0 10px">'+(m.bitis&&left(m)<0?'Üyeliği bitti, uygulaması askıda. Yenileyince telefon uygulaması otomatik açılır.':'Mevcut bitiş tarihine eklenir.')+'</p>'+mpSel('rpk','pk')+kpSel('rkp')+'<label class="lab" for="ra">Kaç aylık</label>'+sel([[1,'1 ay'],[2,'2 ay'],[3,'3 ay'],[4,'4 ay'],[6,'6 ay'],[9,'9 ay'],[12,'12 ay']],1,'id="ra" name="ay" style="width:100%;margin-bottom:10px"')+'<label class="lab" for="rt">Alınan ödeme (₺)</label><input class="in" id="rt" name="tutar" type="number" min="0" value="0" style="width:100%;margin-bottom:12px"><button class="b" style="width:100%">Yenile</button></form>':'')+
  (adm?'<form data-f="editm" data-id="'+m.id+'" class="card" style="padding:14px"><h3>Paket ve antrenör ata</h3><label class="lab" for="ep">Paket</label>'+sel([['','Paket yok']].concat(packages.map(function(p){return [p.ad,p.ad]})),m.paket,'id="ep" name="paket" style="width:100%;margin-bottom:10px"')+'<label class="lab" for="eb">Bitiş tarihi</label><input class="in" id="eb" name="bitis" type="date" value="'+esc(m.bitis)+'" style="width:100%;margin-bottom:10px"><label class="lab" for="ea">Antrenör</label>'+sel([['','Atanmamış']].concat(staff.map(function(t){return [t.id,t.ad]})),m.antId,'id="ea" name="ant" style="width:100%;margin-bottom:12px"')+'<button class="b" style="width:100%">Kaydet</button></form>':'')+(adm?'<button class="d" data-a="delmem" data-id="'+m.id+'" style="width:100%;margin-top:18px">Üyeyi sil</button><p class="hint" style="margin:6px 0 0">Yanlış girilen kayıtlar içindir. Ödeme geçmişi olan üye silinemez.</p>':'')+'</div></div>';
 }
+var IMPL={};
+function impLoad(f){return IMPL[f]||(IMPL[f]=new Promise(function(ok,no){var e=document.createElement('script');e.src='vendor/'+f+'?v=1';e.onload=ok;e.onerror=function(){IMPL[f]=null;no(new Error('Dosya okuyucu yüklenemedi. İnternet bağlantını kontrol et'))};document.head.appendChild(e)}))}
+var IMPN=/[A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû]/;
+function impRows(rows){
+ var out=[],seen={},have={};members.forEach(function(m){if(m.tc)have[m.tc]=1});
+ rows.forEach(function(r){
+  var cells=r.map(function(c){return String(c==null?'':c).replace(/\s+/g,' ').trim()}).filter(Boolean);
+  if(!cells.length)return;
+  var tc='',tel='',names=[];
+  cells.forEach(function(c){var dg=c.replace(/[\s.\-()+]/g,'');
+   if(!tc&&/^[1-9]\d{10}$/.test(dg)){tc=dg;return}
+   if(!tel&&/^(90|0)?5\d{9}$/.test(dg)){tel=dg.replace(/^90/,'');if(tel[0]!=='0')tel='0'+tel;return}
+   if(IMPN.test(c)&&!/\d/.test(c))names.push(c)});
+  var ad=names.join(' ');
+  if(!tc||!ad){var t=cells.join(' ');if(!tc){var mt=t.match(/(?:^|\D)([1-9]\d{10})(?!\d)/)||t.replace(/(\d)[ .](?=\d)/g,'$1').match(/(?:^|\D)([1-9]\d{10})(?!\d)/);if(mt)tc=mt[1];t=t.replace(tc,' ');if(!tel){var mp=t.match(/(?:^|\D)((?:\+?90|0)?\s?5\d{2}[\s.\-]?\d{3}[\s.\-]?\d{2}[\s.\-]?\d{2})(?!\d)/);if(mp){tel=mp[1].replace(/\D/g,'').replace(/^90/,'');if(tel[0]!=='0')tel='0'+tel}}}
+   if(!ad){ad=t.replace(/\d[\d\s.\-()+]*/g,' ').replace(/[^A-Za-zÇĞİÖŞÜçğıöşüÂâÎîÛû\s'.]/g,' ').replace(/\s+/g,' ').trim()}}
+  ad=ad.replace(/\s+/g,' ').trim();
+  if(!tc&&/^(sıra|no|ad|soyad|ad soyad|adı soyadı|üye|tc|tc kimlik|telefon|tel|üyelik)\b/i.test(ad))return;
+  if(!tc&&ad.length<3)return;
+  var st='ok';
+  if(!tc)st='TC bulunamadı';else if(ad.length<3)st='Ad bulunamadı';else if(have[tc])st='Zaten kayıtlı';else if(seen[tc])st='Dosyada tekrar';
+  if(tc)seen[tc]=1;
+  out.push({ad:ad.slice(0,80),tc:tc,tel:tel,st:st,on:st==='ok'})
+ });
+ return out
+}
+function impText(buf){var u=new Uint8Array(buf),t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(e){t=new TextDecoder('windows-1254').decode(u)}
+ return t.replace(/^\uFEFF/,'').split(/\r?\n/).map(function(l){return l.split(/[;\t]|\s{2,}|,(?=\s*\S)/)})}
+async function impXlsx(buf){await impLoad('xlsx.js');var wb=XLSX.read(buf,{type:'array'}),r=[];wb.SheetNames.forEach(function(n){r=r.concat(XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,defval:''}))});return r}
+async function impDocx(buf){await impLoad('fflate.js');var f=fflate.unzipSync(new Uint8Array(buf));if(!f['word/document.xml'])throw new Error('Word dosyası okunamadı (.docx olmalı)');
+ var x=new DOMParser().parseFromString(fflate.strFromU8(f['word/document.xml']),'application/xml'),r=[];
+ function ptxt(p){var s='',n=p.getElementsByTagName('*');for(var i=0;i<n.length;i++){var q=n[i].nodeName;if(q==='w:t')s+=n[i].textContent;else if(q==='w:tab')s+='\t'}return s}
+ var body=x.getElementsByTagName('w:body')[0];if(!body)return r;
+ [].forEach.call(body.childNodes,function(c){
+  if(c.nodeName==='w:tbl'){[].forEach.call(c.getElementsByTagName('w:tr'),function(tr){var row=[];[].forEach.call(tr.childNodes,function(tc){if(tc.nodeName==='w:tc')row.push([].map.call(tc.getElementsByTagName('w:p'),ptxt).join(' '))});r.push(row)})}
+  else if(c.nodeName==='w:p'){r.push(ptxt(c).split(/\t|\s{2,}/))}
+ });return r}
+async function impPdf(buf){await impLoad('pdf.js');pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.js?v=1';
+ var doc=await pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise,r=[];
+ for(var n=1;n<=doc.numPages;n++){var pg=await doc.getPage(n),tc=await pg.getTextContent(),it=tc.items.filter(function(i){return i.str&&i.str.trim()}).map(function(i){return {x:i.transform[4],y:i.transform[5],w:i.width,s:i.str}});
+  it.sort(function(a,b){return b.y-a.y||a.x-b.x});
+  var lines=[];it.forEach(function(i){var l=lines[lines.length-1];if(l&&Math.abs(l.y-i.y)<3)l.a.push(i);else lines.push({y:i.y,a:[i]})});
+  lines.forEach(function(l){l.a.sort(function(a,b){return a.x-b.x});var cells=[],cur=null;l.a.forEach(function(i){if(cur&&i.x-cur.end<5){cur.s+=(i.x-cur.end>1.2?' ':'')+i.s;cur.end=i.x+i.w}else{cur={s:i.s,end:i.x+i.w};cells.push(cur)}});r.push(cells.map(function(c){return c.s}))})}
+ return r}
+async function impFile(fl){
+ var ext=(fl.name.split('.').pop()||'').toLowerCase(),buf=await fl.arrayBuffer(),rows;
+ if(ext==='xlsx'||ext==='xls'||ext==='xlsm'||ext==='ods')rows=await impXlsx(buf);
+ else if(ext==='docx')rows=await impDocx(buf);
+ else if(ext==='pdf')rows=await impPdf(buf);
+ else if(ext==='doc')throw new Error('Eski .doc dosyası okunamıyor. Word\'de "Farklı kaydet" ile .docx yap');
+ else rows=impText(buf);
+ return impRows(rows)
+}
+function impModal(){
+ var I=S.imp;
+ if(!isAdmin())return '<div class="ov c" data-a="close"><div class="mo" data-stop="1" role="dialog"><h2>Üye aktar</h2><p style="line-height:1.5;margin-bottom:14px">Üyeleri yalnızca salon sahibi / yönetici aktarabilir.</p><div class="tools" style="margin:0;justify-content:flex-end"><button class="b" data-a="close">Tamam</button></div></div></div>';
+ var h='<div class="ov c" data-a="'+(I.busy?'noop':'close')+'"><div class="mo" data-stop="1" role="dialog" aria-label="Üye aktar" style="width:min(720px,calc(100% - 24px))"><h2>Üye aktar</h2>';
+ if(I.res){
+  h+='<p style="margin:10px 0"><b style="color:var(--ok)">'+I.res.ok+' üye eklendi</b>'+(I.res.bad.length?' · <b style="color:var(--warn)">'+I.res.bad.length+' eklenemedi</b>':'')+'</p>';
+  if(I.res.bad.length)h+='<div class="tw" style="max-height:200px;overflow:auto;margin-bottom:12px"><table><thead><tr><th>Ad</th><th>TC</th><th>Neden</th></tr></thead><tbody>'+I.res.bad.map(function(b){return '<tr><td>'+esc(b.ad)+'</td><td>'+esc(b.tc)+'</td><td>'+esc(b.e)+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<p style="color:var(--muted);font-size:13px;line-height:1.5">Üyeler uygulamaya TC kimlik no ve şifre <b>123456</b> ile girer. İlk girişte kendi şifrelerini belirlerler.</p><div class="tools" style="margin:12px 0 0;justify-content:flex-end"><button class="b" data-a="close">Tamam</button></div></div></div>';return h}
+ h+='<p style="color:var(--muted);font-size:14px;line-height:1.5;margin:8px 0 12px">Salonundaki üyeleri Excel, Word, PDF ya da metin dosyası olarak yükle. Dosyada her üye için ad soyad ve TC kimlik no olmalı, telefon varsa o da alınır. Sütun sırası önemli değil.</p>';
+ h+='<input class="in" type="file" id="impf" data-c="impf" accept=".xlsx,.xls,.csv,.txt,.docx,.pdf,.ods" style="max-width:100%"'+(I.busy?' disabled':'')+'>';
+ if(I.load)h+='<p style="margin:12px 0">Dosya okunuyor…</p>';
+ if(I.err)h+='<p style="margin:12px 0;color:var(--warn)">'+esc(I.err)+'</p>';
+ if(I.rows&&I.rows.length){
+  var n=I.rows.filter(function(r){return r.on}).length;
+  h+='<div class="tools" style="margin:14px 0 8px"><label style="display:flex;gap:6px;align-items:center">Paket süresi <select class="in" id="impay" data-c="impay">'+[1,2,3,4,6,9,12].map(function(a){return '<option value="'+a+'"'+(I.ay===a?' selected':'')+'>'+a+' aylık</option>'}).join('')+'</select></label><span style="color:var(--muted);font-size:13px">'+I.rows.length+' satır okundu</span></div>';
+  h+='<div class="tw" style="max-height:300px;overflow:auto"><table><thead><tr><th></th><th>Ad soyad</th><th>TC</th><th>Telefon</th><th>Durum</th></tr></thead><tbody>'+I.rows.map(function(r,i){return '<tr><td><input type="checkbox" data-c="impck" data-i="'+i+'"'+(r.on?' checked':'')+(r.tc&&r.ad.length>=3&&r.st==='ok'?'':' disabled')+' aria-label="Seç"></td><td>'+esc(r.ad)+'</td><td>'+esc(r.tc)+'</td><td>'+esc(r.tel)+'</td><td>'+(r.st==='ok'?'<span class="pill">Hazır</span>':'<span class="pill w">'+esc(r.st)+'</span>')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<p style="color:var(--muted);font-size:13px;line-height:1.5;margin:10px 0">Zaten kayıtlı, tekrar eden ya da TC\'si okunamayan satırlar eklenmez. Tüm üyeler seçtiğin paket süresiyle, ödeme alınmamış olarak açılır.</p>';
+  h+=I.busy?'<p><b>Ekleniyor… '+I.done+' / '+n+'</b></p>':'<div class="tools" style="margin:0;justify-content:flex-end"><button class="d" data-a="close">Vazgeç</button><button class="b" data-a="impgo"'+(n?'':' disabled')+'>'+n+' üyeyi ekle</button></div>'}
+ else if(!I.load&&!I.err&&I.rows)h+='<p style="margin:12px 0;color:var(--warn)">Dosyada üye bulunamadı. Ad soyad ve 11 haneli TC kimlik no olan satırlar gerekir. PDF fotoğraf/tarama ise yazıya çevrilemez.</p>';
+ if(!(I.rows&&I.rows.length)&&!I.busy)h+='<div class="tools" style="margin:14px 0 0;justify-content:flex-end"><button class="d" data-a="close">Vazgeç</button></div>';
+ return h+'</div></div>'
+}
+async function impGo(){
+ var I=S.imp,list=I.rows.filter(function(r){return r.on});if(!list.length||I.busy)return;
+ I.busy=1;I.done=0;var bad=[],ok=0;render();
+ for(var i=0;i<list.length;i++){var r=list[i];
+  try{var x=await sb.rpc('create_member',{p_ad:r.ad,p_tc:r.tc,p_tel:r.tel,p_ay:I.ay,p_tutar:0,p_paket:null});if(x.error)throw x.error;ok++}catch(e){bad.push({ad:r.ad,tc:r.tc,e:(e&&e.message)||String(e)})}
+  I.done=i+1;if(i%5===4||i===list.length-1){var el=document.querySelector('[data-a=impgo]');render()}
+ }
+ I.busy=0;I.res={ok:ok,bad:bad};try{await loadAll()}catch(e){}render()
+}
 function modal(){
+ if(S.modal==='impm')return impModal();
  if(S.modal!=='addm')return '';
  if(!isAdmin())return '<div class="ov c" data-a="close"><div class="mo" data-stop="1" role="dialog"><h2>Üye oluşturma</h2><p style="line-height:1.5;margin-bottom:14px">Yeni üyeyi yalnızca salon sahibi / yönetici oluşturabilir. Yeni gelen üyeyi yöneticiye ilet.</p><div class="tools" style="margin:0;justify-content:flex-end"><button class="b" data-a="close">Tamam</button></div></div></div>';
  if(S.nm)return '<div class="ov c" data-a="close"><div class="mo" data-stop="1" role="dialog" aria-label="Üye oluşturuldu"><h2>Üye oluşturuldu ✓</h2><p style="margin-bottom:12px">'+esc(S.nm.ad)+' uygulamaya şu bilgilerle girer:</p><dl class="kv"><dt>Kullanıcı adı</dt><dd><b>'+esc(S.nm.tc)+'</b></dd><dt>Şifre</dt><dd><b>123456</b></dd><dt>Paket</dt><dd>'+S.nm.ay+' aylık</dd><dt>Alınan ödeme</dt><dd>'+tl(S.nm.tutar)+'</dd></dl><p style="color:var(--muted);line-height:1.5;margin:12px 0">Üye ilk girişte kendi şifresini belirler. Uygulamada "TC kimlik no" kutusuna TC\'sini yazması yeterli.</p><div class="tools" style="margin:0;justify-content:flex-end"><button class="g" data-a="newagain">Yeni üye daha</button><button class="b" data-a="close">Tamam</button></div></div></div>';
@@ -4325,6 +4410,9 @@ document.addEventListener('click',function(e){
  else if(a==='applym'){var tm=HF_TM[+el.dataset.i];if(!S.tm){toast('Üye seç');return}mealsP[S.tm]=hfClone(tm.plan);S.bm=S.tm;S.dirty=true;go('beslenme');toast('Liste yüklendi. Kontrol et ve Kaydet ve üyeye gönder')}
  else if(a==='open'){S.sel=id;render()}
  else if(a==='addm'){S.modal='addm';S.nm=null;render()}
+ else if(a==='impm'){S.modal='impm';S.imp={rows:null,ay:1};render()}
+ else if(a==='impgo'){impGo()}
+ else if(a==='noop'){}
  else if(a==='newagain'){S.nm=null;render()}
  else if(a==='pwreset'){if(!confirm('Şifre 123456 olarak sıfırlansın mı? Üye ilk girişte yenisini belirler.'))return;act(function(){return rpcOk('reset_member_password',{p_id:id})},'Şifre 123456 yapıldı')}
  else if(a==='rqsend'){var rr2=reqs.filter(function(x){return x.id===+id})[0],ix=(S.rqp||{})[id];if(!rr2||ix===undefined||ix===''){toast('Önce listeden bir program seç');return}
@@ -4387,6 +4475,9 @@ document.addEventListener('change',function(e){
  var el=e.target.closest('[data-c]');if(!el)return;var c=el.dataset.c,i=+el.dataset.i,id=el.dataset.id;
  if(c==='bnew'){var fl1=el.files&&el.files[0];if(fl1){var isv=/^video\//.test(fl1.type);if(isv&&fl1.size>20*1024*1024){toast('Video 20 MB\'dan küçük olmalı. Daha kısa çekmeyi dene');el.value='';return}if(!isv&&!/^image\//.test(fl1.type)){toast('Yalnızca fotoğraf ya da video');el.value='';return}act(async function(){var bl=isv?fl1:await shrinkImg(fl1,1280),ext=isv?(/webm/.test(fl1.type)?'webm':/quicktime/.test(fl1.type)?'mov':'mp4'):'jpg',path=(S.me.gym_id||0)+'/b'+Date.now()+Math.floor(Math.random()*1000)+'.'+ext,u=await sb.storage.from('banners').upload(path,bl,{upsert:true,contentType:isv?fl1.type:'image/jpeg'});if(u.error)throw u.error;var url=sb.storage.from('banners').getPublicUrl(path).data.publicUrl;await ins('banners',{foto:url,baslik:'',aktif:true,tur:isv?'video':'foto'})},isv?'Video eklendi':'Görsel eklendi')}return}
  if(c==='bt'){act(function(){return upd('banners',{baslik:el.value.trim()},'id',id)},'Kaydedildi');return}
+ if(c==='impf'){var fi0=el.files&&el.files[0];if(!fi0)return;S.imp.load=1;S.imp.err='';S.imp.rows=null;render();impFile(fi0).then(function(r){S.imp.rows=r.slice(0,1000);S.imp.load=0;render()}).catch(function(e){S.imp.load=0;S.imp.err=e.message||String(e);render()});return}
+ if(c==='impay'){S.imp.ay=+el.value;return}
+ if(c==='impck'){S.imp.rows[i].on=el.checked;render();return}
  if(c==='glogo'){var fl0=el.files&&el.files[0];if(fl0)logoPick(fl0);return}
  else if(c==='pf'){S.pf=el.value;render()}
  else if(c==='ms'){S.ms=el.value;render()}
